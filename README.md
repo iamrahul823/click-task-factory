@@ -38,7 +38,7 @@ harbor run -p tasks/<id> -a nop    -k 1 -o jobs --no-delete -y   # expect reward
 harbor run -p tasks/<id> -a oracle -k 1 -o jobs --no-delete -y   # expect reward 1.0
 ```
 
-Options: `-n` tasks (default 5), `-j` parallel categories (default 3),
+Options: `-n` categories/tasks (default 5), `--per-category 2` for 10 tasks, `-j` parallel categories (default 3),
 `--repo` path to the click clone (default `../click`), `--commit` base commit.
 
 ## Outputs
@@ -46,10 +46,10 @@ Options: `-n` tasks (default 5), `-j` parallel categories (default 3),
 | Path | Content |
 |---|---|
 | `tasks/<id>/` | Harbor task packages (`instruction.md`, `task.toml`, `environment/`, `solution/`, `tests/`) |
-| `reports/run_*.json` | per-run report: proposals, rejections, F2P/P2P counts, mutation scores, Harbor rewards, timing |
+| `reports/run_*.json`, `run_*.md` | per-run report: proposals, rejections, F2P/P2P counts, mutation scores, Harbor rewards, timing |
 | `work/<id>/attempt-N.json` | every generation attempt with the measured problems fed back to the model |
 | `cache/llm/` | every model response (replay input; also an audit trail) |
-| `evidence/` | Harbor logs and the validation summary |
+| `evidence/` | run of record: `VALIDATION.md`, `INTEGRITY.txt`, Harbor verifier logs per task |
 
 ## Task package layout
 

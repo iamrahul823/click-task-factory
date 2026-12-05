@@ -412,7 +412,6 @@ def run(repo_path, commit, n, jobs, per_category=1, log=print):
     out = ROOT / "reports" / time.strftime("run_%Y%m%d_%H%M%S.json")
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, indent=1))
-    (ROOT / "evidence").mkdir(exist_ok=True)
-    (ROOT / "evidence" / "VALIDATION.md").write_text(summary_md(report))
+    out.with_suffix(".md").write_text(summary_md(report))
     log(f"built {len(built)}/{len(cats) * per_category} tasks in {report['seconds']}s -> {out}")
     return report
