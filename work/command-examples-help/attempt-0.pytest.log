@@ -1,0 +1,187 @@
+e, 'epilog': None, 'help': None, 'hidden': False, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+        out = obj.to_info_dict(ctx)
+>       assert out == expect
+E       AssertionError: assert {'deprecated'...p': None, ...} == {'deprecated'...': False, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'examples': []}
+E         Use -v to get more diff
+
+tests/test_info_dict.py:256: AssertionError
+_____________________________ test_command[Group] ______________________________
+
+obj = <Group cli>
+expect = {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}, 'deprecated': False, 'epilog': None, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+        out = obj.to_info_dict(ctx)
+>       assert out == expect
+E       AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...}
+E         
+E         Omitting 8 identical items, use -vv to show
+E         Differing items:
+E         {'commands': {'hello': {'deprecated': False, 'epilog': None, 'examples': [], 'help': None, ...}}} != {'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}}
+E         Left contains 1 more item:
+E         {'examples': []}
+E         Use -v to get more diff
+
+tests/test_info_dict.py:256: AssertionError
+__________________________ test_command[Nested Group] __________________________
+
+obj = <Group base>
+expect = {'chain': False, 'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'hel...: {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}, 'deprecated': False, 'epilog': None, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+        out = obj.to_info_dict(ctx)
+>       assert out == expect
+E       AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...}
+E         
+E         Omitting 8 identical items, use -vv to show
+E         Differing items:
+E         {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'examples': [], 'hel...cated': False, 'epilog': None, ...}, 'test': {'deprecated': False, 'epilog': None, 'examples': [], 'help': None, ...}}} != {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidde...ated': False, 'epilog': None, ...}, 'test': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}}
+E         Left contains 1 more item:
+E         {'examples': []}
+E         Use -v to get more diff
+
+tests/test_info_dict.py:256: AssertionError
+_________________________________ test_context _________________________________
+
+    def test_context():
+        ctx = click.Context(HELLO_COMMAND[0])
+        out = ctx.to_info_dict()
+>       assert out == {
+            "command": HELLO_COMMAND[1],
+            "info_name": None,
+            "allow_extra_args": False,
+            "allow_interspersed_args": True,
+            "ignore_unknown_options": False,
+            "auto_envvar_prefix": None,
+        }
+E       AssertionError: assert {'allow_extra...ne, ...}, ...} == {'allow_extra...se, ...}, ...}
+E         
+E         Omitting 5 identical items, use -vv to show
+E         Differing items:
+E         {'command': {'deprecated': False, 'epilog': None, 'examples': [], 'help': None, ...}} != {'command': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}
+E         Use -v to get more diff
+
+tests/test_info_dict.py:262: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_info_dict.py::test_command[Command] - AssertionError: asser...
+FAILED tests/test_info_dict.py::test_command[Group] - AssertionError: assert ...
+FAILED tests/test_info_dict.py::test_command[Nested Group] - AssertionError: ...
+FAILED tests/test_info_dict.py::test_context - AssertionError: assert {'allow...
+4 failed, 2437 passed, 24 skipped, 31000 deselected, 1 xfailed in 20.85s

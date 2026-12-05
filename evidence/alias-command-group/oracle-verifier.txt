@@ -2,7 +2,7 @@
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ....................                                                     [100%]
-2443 passed, 24 skipped, 31000 deselected, 1 xfailed in 12.50s
+2443 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.61s
 PASS tests/test_feature_alias_command_group.py::test_alias_group_alias_help_shows_actual_name
 PASS tests/test_feature_alias_command_group.py::test_alias_group_direct_instantiation
 PASS tests/test_feature_alias_command_group.py::test_alias_group_help_output_clean

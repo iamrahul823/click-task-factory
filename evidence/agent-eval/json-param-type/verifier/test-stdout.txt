@@ -1,0 +1,14 @@
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...................                                                      [100%]
+2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.03s
+PASS tests/test_feature_json_param_type.py::test_json_argument
+PASS tests/test_feature_json_param_type.py::test_json_bytes_input
+PASS tests/test_feature_json_param_type.py::test_json_default_value_dict
+PASS tests/test_feature_json_param_type.py::test_json_invalid_string
+PASS tests/test_feature_json_param_type.py::test_json_name_and_repr
+PASS tests/test_feature_json_param_type.py::test_json_to_info_dict
+PASS tests/test_feature_json_param_type.py::test_json_valid_dict
+PASS tests/test_feature_json_param_type.py::test_json_valid_list
+fail_to_pass 8/8  pass_to_pass broken 0/2434  reward 1.0000

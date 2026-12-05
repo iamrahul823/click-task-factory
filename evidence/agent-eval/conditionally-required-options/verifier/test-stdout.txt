@@ -1,0 +1,14 @@
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...................                                                      [100%]
+2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.06s
+PASS tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_missing
+PASS tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_provided
+PASS tests/test_feature_conditionally_required_options.py::test_required_if_envvar
+PASS tests/test_feature_conditionally_required_options.py::test_required_if_missing
+PASS tests/test_feature_conditionally_required_options.py::test_required_if_not_triggered
+PASS tests/test_feature_conditionally_required_options.py::test_required_if_provided
+PASS tests/test_feature_conditionally_required_options.py::test_required_if_target_has_default
+PASS tests/test_feature_conditionally_required_options.py::test_required_if_trigger_has_default
+fail_to_pass 8/8  pass_to_pass broken 0/2434  reward 1.0000

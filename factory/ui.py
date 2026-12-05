@@ -1,0 +1,178 @@
+"""Read-only live dashboard: python3 -m factory ui  ->  http://127.0.0.1:8765
+
+Reads only files the pipeline and Harbor already write, so it works during a run and after it.
+"""
+
+import json
+import re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGE = Path(__file__).resolve().parent / "ui.html"
+TASK_ID = re.compile(r"^[a-z0-9-]{1,60}$")
+READABLE = ("tasks/", "work/", "evidence/", "reports/", "cache/llm/", "docs/", "README.md")
+MAX_FILE = 2_000_000
+# artifact groups shown per task: (group, glob patterns relative to ROOT; {t} = task id)
+ARTIFACTS = [
+    ("Task package", ["tasks/{t}/**/*"]),
+    ("Generation attempts", ["work/{t}/attempt-*"]),
+    ("Model responses", ["cache/llm/{t}/*.json"]),
+    ("Harbor validation", ["work/{t}/harbor/*.log", "work/{t}/harbor/*/*/*/trial.log",
+                           "work/{t}/harbor/*/*/*/result.json", "work/{t}/harbor/*/*/*/verifier/*",
+                           "evidence/{t}/*"]),
+    ("Real agent", ["work/agent-eval/{t}/*/*/trial.log", "work/agent-eval/{t}/*/*/result.json",
+                    "work/agent-eval/{t}/*/*/verifier/*", "work/agent-eval/{t}/*/*/agent/*",
+                    "evidence/agent-eval/{t}/**/*"]),
+]
+
+
+def _read(p, limit=None):
+    try:
+        text = Path(p).read_text(errors="replace")
+    except OSError:
+        return None
+    return text if limit is None or len(text) <= limit else text[-limit:]
+
+
+def _json(p):
+    text = _read(p)
+    try:
+        return json.loads(text) if text else None
+    except ValueError:  # file being written right now
+        return None
+
+
+def _agent_dir(tid):
+    """Newest Harbor trial dir of a real-agent run (committed evidence first, then live work)."""
+    for pattern in (f"evidence/agent-eval/{tid}", f"work/agent-eval/{tid}/*/*"):
+        dirs = sorted(d for d in ROOT.glob(pattern) if (d / "agent").is_dir())
+        if dirs:
+            return dirs[-1]
+    return None
+
+
+def _agent_reward(tid):
+    d = _agent_dir(tid)
+    if not d:
+        return None
+    r = _read(d / "verifier" / "reward.txt")
+    return float(r) if r else "running"
+
+
+def state():
+    events = []
+    for ln in (_read(ROOT / "work" / "events.jsonl") or "").splitlines():
+        try:
+            events.append(json.loads(ln))
+        except ValueError:
+            pass
+    reports = sorted((ROOT / "reports").glob("run_*.json"))
+    rep, merged = None, {}
+    for f in reports:  # newest result per task wins; a 1-task demo run does not hide the others
+        r = _json(f)
+        if r:
+            rep = r
+            merged.update({t["id"]: t for t in r["tasks"]})
+    tasks = sorted(p.name for p in (ROOT / "tasks").iterdir() if p.is_dir()) if (ROOT / "tasks").exists() else []
+    props = _json(ROOT / "cache" / "llm" / "propose.json") or {}
+    return {
+        "events": events,
+        "report": rep and {**{k: rep[k] for k in ("base_commit", "base_tag", "baseline_passing", "seconds")},
+                           "tasks": [merged[t] for t in sorted(merged) if t in tasks]},
+        "reports": [f.name for f in reports],
+        "proposals": [{k: p.get(k) for k in ("id", "category", "title", "summary", "new_identifiers", "files")}
+                      for p in props.get("response", {}).get("proposals", [])],
+        "propose_model": props.get("model"),
+        "tasks": tasks,
+        "agent": {t: _agent_reward(t) for t in tasks if _agent_dir(t)},
+    }
+
+
+def artifacts(tid):
+    out, seen = [], set()
+    for group, patterns in ARTIFACTS:
+        for pat in patterns:
+            for p in sorted(ROOT.glob(pat.format(t=tid))):
+                rel = p.relative_to(ROOT).as_posix()
+                if p.is_file() and rel not in seen:
+                    seen.add(rel)
+                    out.append({"group": group, "path": rel, "size": p.stat().st_size})
+    return out
+
+
+def task(tid):
+    t, w = ROOT / "tasks" / tid, ROOT / "work" / tid
+    tests = sorted(t.glob("tests/test_feature_*.py"))
+    out = {
+        "id": tid,
+        "instruction": _read(t / "instruction.md"),
+        "toml": _read(t / "task.toml"),
+        "patch": _read(t / "solution" / "solution.patch"),
+        "tests": _read(tests[0]) if tests else None,
+        "test_path": tests[0].relative_to(ROOT).as_posix() if tests else None,
+        "f2p": _json(t / "tests" / "fail_to_pass.json"),
+        "p2p_count": len(_json(t / "tests" / "pass_to_pass.json") or []),
+        "attempts": [_json(f) for f in sorted(w.glob("attempt-*.json"))],
+        "artifacts": artifacts(tid),
+        "agent": None,
+    }
+    d = _agent_dir(tid)
+    traj = d and _json(d / "agent" / "trajectory.json")
+    if traj:
+        steps = []
+        for s in traj.get("steps", []):
+            obs = "\n".join(r.get("content", "") for r in (s.get("observation") or {}).get("results", []))
+            steps.append({"id": s.get("step_id"), "source": s.get("source"), "time": s.get("timestamp"),
+                          "message": (s.get("message") or "")[:6000],
+                          "commands": [c.get("arguments", {}).get("keystrokes") or json.dumps(c.get("arguments"))
+                                       for c in s.get("tool_calls") or []],
+                          "output": obs[-4000:]})
+        out["agent"] = {"model": (traj.get("agent") or {}).get("model_name"), "steps": steps,
+                        "reward": _agent_reward(tid), "metrics": traj.get("final_metrics"),
+                        "verifier": _read(d / "verifier" / "test-stdout.txt", 30000)}
+    return out
+
+
+def file(rel):
+    p = (ROOT / rel).resolve()
+    if not p.is_file() or ROOT not in p.parents or not p.relative_to(ROOT).as_posix().startswith(READABLE):
+        return None
+    return {"path": rel, "size": p.stat().st_size, "text": _read(p, MAX_FILE)}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, code, body, ctype="application/json"):
+        data = body.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):  # noqa: N802
+        url = urlparse(self.path)
+        path, q = url.path, parse_qs(url.query)
+        if path == "/":
+            return self._send(200, PAGE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
+        if path == "/favicon.ico":
+            return self._send(204, "", "image/x-icon")
+        if path == "/api/state":
+            return self._send(200, json.dumps(state()))
+        if path == "/api/file":
+            f = file(q.get("path", [""])[0])
+            return self._send(200, json.dumps(f)) if f else self._send(404, '{"error": "not found"}')
+        m = re.match(r"^/api/task/(.+)$", path)
+        if m and TASK_ID.match(m.group(1)) and (ROOT / "tasks" / m.group(1)).is_dir():
+            return self._send(200, json.dumps(task(m.group(1))))
+        self._send(404, '{"error": "not found"}')
+
+    def log_message(self, *args):  # keep the terminal quiet
+        pass
+
+
+def serve(port=8765, host="127.0.0.1"):
+    print(f"dashboard: http://{host}:{port}  (Ctrl+C to stop)", flush=True)
+    ThreadingHTTPServer((host, port), Handler).serve_forever()

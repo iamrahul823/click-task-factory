@@ -24,7 +24,13 @@ def main():
                    help="replay = rebuild from cache/llm with no API key")
     v = sub.add_parser("validate", help="run the Harbor nop/oracle matrix on task folders")
     v.add_argument("tasks", nargs="+")
+    u = sub.add_parser("ui", help="live dashboard: pipeline stages, tasks, real-agent runs")
+    u.add_argument("--port", type=int, default=8765)
     a = ap.parse_args()
+
+    if a.cmd == "ui":
+        from . import ui
+        return ui.serve(a.port)
 
     if a.cmd == "run":
         llm.MODE = a.llm

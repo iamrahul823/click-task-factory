@@ -4,8 +4,19 @@
 (Xbox Game Bar) to start/stop recording, or use OBS. Upload to YouTube as *Unlisted* and
 paste the link in the form.
 
-Run: `cd /mnt/d/Innodata_hacka/click-task-factory && bash scripts/demo.sh`
-Press Enter after you say each part.
+Before recording, open two WSL terminals in `/mnt/d/Innodata_hacka/click-task-factory`:
+- terminal 1: `python3 -m factory ui`, then open **http://127.0.0.1:8765** in your browser
+  (put the browser and terminal 2 side by side);
+- terminal 2: `bash scripts/demo.sh`. Press Enter after you say each part.
+
+**Dashboard moments to show:**
+- During step 2: on *Overview*, the stage timeline grows bar by bar (implement → verify → mutate → review → package → nop → oracle). Open *Pipeline log* with *follow* on.
+- At the end, open a task:
+  - *Attempts*: the problems sent back to Gemini.
+  - *Agent run* on `json-param-type`: each step shows what the agent thought, the command it typed, and the output.
+  - *Logs & artifacts*: click a pytest log and a Harbor `verifier/test-stdout.txt`.
+
+Say: "Everything the pipeline and the agent do is visible here, live, down to every log file."
 
 ---
 

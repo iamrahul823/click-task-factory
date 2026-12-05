@@ -1,0 +1,55 @@
+{
+ "summary": "terminus-2 + gemini-3.8-flash solved 5/5 tasks (reward 1.0), 0 regressions",
+ "tasks": {
+  "alias-command-group": {
+   "reward": 1.0,
+   "agent": "terminus-2",
+   "model": "gemini/gemini-3.8-flash",
+   "steps": 54,
+   "started": "2026-12-05T15:19:08.488790Z",
+   "finished": "2026-12-05T15:32:40.349502Z",
+   "prompt_tokens": 1950212,
+   "completion_tokens": 48462
+  },
+  "conditionally-required-options": {
+   "reward": 1.0,
+   "agent": "terminus-2",
+   "model": "gemini/gemini-3.8-flash",
+   "steps": 108,
+   "started": "2026-12-05T14:45:51.272956Z",
+   "finished": "2026-12-05T15:18:52.523051Z",
+   "prompt_tokens": 6706035,
+   "completion_tokens": 81485
+  },
+  "context-abort-with": {
+   "reward": 1.0,
+   "agent": "terminus-2",
+   "model": "gemini/gemini-3.8-flash",
+   "steps": 40,
+   "started": "2026-12-05T15:19:08.304617Z",
+   "finished": "2026-12-05T15:24:19.498944Z",
+   "prompt_tokens": 399459,
+   "completion_tokens": 9697
+  },
+  "json-param-type": {
+   "reward": 1.0,
+   "agent": "terminus-2",
+   "model": "gemini/gemini-3.8-flash",
+   "steps": 68,
+   "started": "2026-12-05T14:34:06.107074Z",
+   "finished": "2026-12-05T14:45:26.930778Z",
+   "prompt_tokens": 2143181,
+   "completion_tokens": 29342
+  },
+  "option-help-groups": {
+   "reward": 1.0,
+   "agent": "terminus-2",
+   "model": "gemini/gemini-3.8-flash",
+   "steps": 77,
+   "started": "2026-12-05T14:45:51.272382Z",
+   "finished": "2026-12-05T15:10:01.362418Z",
+   "prompt_tokens": 2466070,
+   "completion_tokens": 30411
+  }
+ }
+}

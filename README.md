@@ -38,6 +38,23 @@ harbor run -p tasks/<id> -a nop    -k 1 -o jobs --no-delete -y   # expect reward
 harbor run -p tasks/<id> -a oracle -k 1 -o jobs --no-delete -y   # expect reward 1.0
 ```
 
+### Live dashboard
+
+```bash
+python3 -m factory ui          # then open http://127.0.0.1:8765
+```
+
+A read-only console that refreshes every 2.5 s. It reads only files the pipeline and Harbor write:
+
+| View | Shows |
+|---|---|
+| **Overview** | KPI strip, a stage timeline (one bar per gate run, per candidate), and the task table: F2P, P2P, mutants, nop, oracle, real-agent reward |
+| **Pipeline log** | `work/pipeline.log`, every stage of every candidate, with line numbers, a filter, "problems only" and follow mode |
+| **Proposals** | the 10 Gemini proposals with new identifiers and files |
+| **Task** | a stage stepper with durations, then tabs: Overview, Instruction, Tests, Patch (diff), Attempts (problems sent back to Gemini), Agent run (each step: analysis, shell command, terminal output), Logs & artifacts (every file: package, attempt JSON, pytest logs, model responses, Harbor trial logs, verifier output) |
+
+Run it in a second terminal while `factory run` or a `harbor run -a terminus-2 …` job is going.
+
 Options: `-n` categories/tasks (default 5), `--per-category 2` for 10 tasks, `-j` parallel categories (default 3),
 `--repo` path to the click clone (default `../click`), `--commit` base commit.
 

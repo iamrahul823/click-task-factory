@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import subprocess
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -18,6 +19,22 @@ MAX_ATTEMPTS = 4
 MIN_TESTS = 4
 MIN_KILL_RATE = 0.6
 MAX_MUTANTS = 8
+EVENTS = ROOT / "work" / "events.jsonl"
+PIPELINE_LOG = ROOT / "work" / "pipeline.log"
+_lock = threading.Lock()
+
+
+def event(log, task, stage, status, msg=""):
+    """Console line + one JSON event for the dashboard. status: run | ok | fail | retry."""
+    rec = {"t": round(time.time(), 1), "task": task, "stage": stage, "status": status, "msg": msg}
+    line = f"[{task}] {stage} {status}" + (f": {msg}" if msg else "")
+    with _lock:
+        EVENTS.parent.mkdir(exist_ok=True)
+        with EVENTS.open("a") as f:
+            f.write(json.dumps(rec) + "\n")
+        with PIPELINE_LOG.open("a") as f:
+            f.write(time.strftime("%H:%M:%S ", time.localtime(rec["t"])) + line + "\n")
+    log(line)
 
 
 class Repo:
@@ -202,13 +219,13 @@ def verify(repo, image, baseline, impl, tname):
     try:
         tree = ast.parse(impl["test_file"])
     except SyntaxError as e:
-        return {}, [f"test_file SyntaxError line {e.lineno}: {e.msg}"]
+        return {}, [f"test_file SyntaxError line {e.lineno}: {e.msg}"], ""
     if not any(isinstance(n, ast.FunctionDef) and n.name.startswith("test_") for n in tree.body):
-        return {}, ["test_file defines no module-level test_ functions"]
+        return {}, ["test_file defines no module-level test_ functions"], ""
     before, _ = sandbox.run(image, "", tests, f"tests/{tname}")
     after, log = sandbox.run(image, patch, tests, "tests")
     if after is None:
-        return {}, ["pytest crashed or patch failed to apply:\n" + log[-2500:]]
+        return {}, ["pytest crashed or patch failed to apply:\n" + log[-2500:]], log
     before = before or {}
     feat = sorted(t for t in after if t.startswith(f"tests/{tname}::"))
     f2p = [t for t in feat if after[t] == "passed" and before.get(t) != "passed"]
@@ -226,7 +243,7 @@ def verify(repo, image, baseline, impl, tname):
                  for t in regress[:15]]
     if len(regress) > 15:
         problems.append(f"... and {len(regress) - 15} more existing tests broken")
-    return {"files": files, "patch": patch, "f2p": f2p, "p2p": sorted(baseline)}, problems
+    return {"files": files, "patch": patch, "f2p": f2p, "p2p": sorted(baseline)}, problems, log
 
 
 # ---------------------------------------------------------------- package + harbor
@@ -318,38 +335,56 @@ def build_task(repo, image, baseline, prop, log):
     impl = feedback = None
     for attempt in range(MAX_ATTEMPTS):
         key = f"{tid}/implement-{attempt}"
+        event(log, tid, "implement", "run", f"attempt {attempt + 1}: Gemini writes spec, patch, tests")
         impl = llm.ask(key, prompts.implement(prop, source, context, impl, feedback), "pro")
+        event(log, tid, "implement", "ok", f"attempt {attempt + 1} ({llm.model_of(key)})")
+        event(log, tid, "verify", "run", "Docker: feature tests before/after patch, full suite")
         try:
-            facts, problems = verify(repo, image, baseline, impl, tname)
+            facts, problems, pylog = verify(repo, image, baseline, impl, tname)
         except (EditError, KeyError, TypeError) as e:
-            facts, problems = {}, [f"invalid output: {type(e).__name__}: {e}"]
+            facts, problems, pylog = {}, [f"invalid output: {type(e).__name__}: {e}"], ""
+        (work / f"attempt-{attempt}.pytest.log").write_text(
+            pylog or "(no pytest run: model output rejected before Docker)\n")
+        event(log, tid, "verify", "fail" if problems else "ok",
+              f"{len(problems)} problem(s)" if problems else f"{len(facts['f2p'])} fail-to-pass, no regressions")
         mutation = None
         if not problems:
+            event(log, tid, "mutate", "run", "injecting single-line bugs")
             mutation = mutation_test(repo, image, facts["files"], tname, impl["test_file"], facts["f2p"])
             if mutation["total"] >= 3 and mutation["kill_rate"] < MIN_KILL_RATE:
                 problems += [f"weak tests: this broken implementation still passes all tests: {s}"
                              for s in mutation["survivors"]]
+            event(log, tid, "mutate", "fail" if problems else "ok",
+                  f"{mutation['killed']}/{mutation['total']} bugs caught")
         if not problems:
+            event(log, tid, "review", "run", "Gemini checks for unstated rules")
             review = llm.ask(f"{tid}/review-{attempt}", prompts.review(impl), "flash")
             problems += [f"instruction.md does not state a behaviour the tests check: {u}"
                          for u in review.get("unstated", [])]
+            event(log, tid, "review", "fail" if problems else "ok",
+                  f"{len(problems)} unstated rule(s)" if problems else "every tested rule is stated")
         rec = {"attempt": attempt, "model": llm.model_of(key), "problems": problems,
                "f2p": len(facts.get("f2p", [])), "mutation": mutation}
         (work / f"attempt-{attempt}.json").write_text(json.dumps(rec, indent=1))
-        log(f"[{tid}] attempt {attempt}: " + ("OK" if not problems else f"{len(problems)} problem(s)"))
         if not problems:
             dest = ROOT / "tasks" / tid
             package(repo, prop, impl, facts, mutation, llm.model_of(key), dest)
+            event(log, tid, "package", "ok", f"tasks/{tid}")
             return {"id": tid, "status": "built", "attempts": attempt + 1, "category": prop["category"],
                     "f2p": len(facts["f2p"]), "p2p": len(facts["p2p"]), "mutation": mutation}
         feedback = "\n".join(problems)
+        event(log, tid, "implement", "retry", f"{len(problems)} problem(s) sent back to Gemini")
+    event(log, tid, "package", "fail", f"rejected after {MAX_ATTEMPTS} attempts")
     return {"id": tid, "status": "rejected", "attempts": MAX_ATTEMPTS, "category": prop["category"],
             "last_problems": problems}
 
 
-def validate_task(task_dir, out):
-    t = time.time()
-    r = {"nop": harbor(task_dir, "nop", out), "oracle": harbor(task_dir, "oracle", out)}
+def validate_task(task_dir, out, log=print):
+    t, tid, r = time.time(), Path(task_dir).name, {}
+    for agent, want in (("nop", 0.0), ("oracle", 1.0)):
+        event(log, tid, agent, "run", f"harbor run -a {agent} (expect {want})")
+        r[agent] = harbor(task_dir, agent, out)
+        event(log, tid, agent, "ok" if r[agent] == want else "fail", f"reward {r[agent]}")
     r["valid"] = r["nop"] == 0.0 and r["oracle"] == 1.0
     r["seconds"] = round(time.time() - t)
     return r
@@ -371,18 +406,23 @@ def summary_md(report):
 
 def run(repo_path, commit, n, jobs, per_category=1, log=print):
     t0 = time.time()
+    EVENTS.parent.mkdir(exist_ok=True)
+    EVENTS.unlink(missing_ok=True)
+    PIPELINE_LOG.unlink(missing_ok=True)
     repo = Repo(repo_path, commit)
-    log(f"repo {repo.path} @ {repo.commit} ({repo.tag})")
+    event(log, "run", "baseline", "run", f"click {repo.tag} @ {repo.commit}: build image, run suite")
     image = sandbox.build(repo.commit, repo.tag)
     base, _ = sandbox.run(image)
     if not base or any(v == "failed" for v in base.values()):
+        event(log, "run", "baseline", "fail", "base commit does not pass its own test suite")
         raise SystemExit("base commit does not pass its own test suite")
     baseline = sorted(t for t, v in base.items() if v == "passed")
-    log(f"baseline: {len(baseline)} passing tests")
+    event(log, "run", "baseline", "ok", f"{len(baseline)} passing tests")
     api_map, names = analyze(repo)
+    event(log, "run", "propose", "run", "Gemini proposes 2 features x 5 categories")
     proposals, by_cat = propose(repo, api_map, names)
-    log("proposals: " + ", ".join(f"{p['id']}({p['category']}{'' if not p['rejected'] else ' REJ'})"
-                                  for p in proposals))
+    event(log, "run", "propose", "ok", json.dumps([{k: p.get(k) for k in ("id", "category", "title", "rejected")}
+                                                   for p in proposals]))
     cats = [c for c in prompts.CATEGORIES if by_cat[c]][:n]
 
     rejected = []
@@ -394,8 +434,7 @@ def run(repo_path, commit, n, jobs, per_category=1, log=print):
                 break
             res = build_task(repo, image, baseline, prop, log)
             if res["status"] == "built":
-                res["harbor"] = validate_task(ROOT / "tasks" / prop["id"], ROOT / "work" / prop["id"] / "harbor")
-                log(f"[{prop['id']}] harbor {res['harbor']}")
+                res["harbor"] = validate_task(ROOT / "tasks" / prop["id"], ROOT / "work" / prop["id"] / "harbor", log)
                 if res["harbor"]["valid"]:
                     done.append(res)
                     continue
@@ -413,5 +452,5 @@ def run(repo_path, commit, n, jobs, per_category=1, log=print):
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, indent=1))
     out.with_suffix(".md").write_text(summary_md(report))
-    log(f"built {len(built)}/{len(cats) * per_category} tasks in {report['seconds']}s -> {out}")
+    event(log, "run", "done", "ok", f"built {len(built)}/{len(cats) * per_category} tasks in {report['seconds']}s")
     return report

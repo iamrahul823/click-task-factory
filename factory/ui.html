@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Factory Console</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#fff; --border:#e2e5ea; --border-strong:#cfd5dd; --text:#0f172a; --muted:#5f6b7a; --subtle:#8a95a5;
+  --side:#0d1320; --side-2:#151d2e; --side-text:#c3cad6; --side-muted:#6f7a8c; --accent:#2563eb; --accent-soft:#eef3fe;
+  --ok:#15803d; --ok-soft:#ecf7ef; --bad:#c2261d; --bad-soft:#fdeeed; --run:#2563eb; --warn:#b45309; --warn-soft:#fdf4e6;
+  --mono:"JetBrains Mono","Cascadia Code","SF Mono",Consolas,monospace;
+  --s-implement:#6366f1; --s-verify:#0ea5e9; --s-mutate:#f59e0b; --s-review:#14b8a6; --s-package:#64748b;
+  --s-nop:#22c55e; --s-oracle:#15803d; --s-baseline:#94a3b8; --s-propose:#8b5cf6;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:13px/1.5 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);
+  display:grid;grid-template-columns:248px minmax(0,1fr);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+/* sidebar */
+aside{background:var(--side);color:var(--side-text);display:flex;flex-direction:column;height:100vh;position:sticky;top:0;overflow:auto}
+.brand{padding:18px 18px 14px;border-bottom:1px solid #1c2538}
+.brand b{display:block;color:#fff;font-size:14px;letter-spacing:.2px}
+.brand span{font-size:11.5px;color:var(--side-muted)}
+.nav{padding:10px 8px}
+.nav h6{margin:14px 10px 6px;font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--side-muted);font-weight:600}
+.nav a{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:6px;color:var(--side-text);font-size:13px}
+.nav a:hover{background:var(--side-2)}
+.nav a.on{background:#1d2840;color:#fff}
+.nav a .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px}
+.nav a .k{font-size:10.5px;color:var(--side-muted);font-family:var(--mono)}
+.side-foot{margin-top:auto;padding:14px 18px;border-top:1px solid #1c2538;font-size:11.5px;color:var(--side-muted);line-height:1.7}
+.side-foot code{font-family:var(--mono);color:var(--side-text)}
+/* top bar */
+.main{min-width:0;display:flex;flex-direction:column}
+.top{height:52px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 24px;position:sticky;top:0;z-index:5}
+.crumb{font-size:13px;color:var(--muted)} .crumb b{color:var(--text);font-weight:600}
+.top .live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.content{padding:22px 24px 40px;max-width:1500px;width:100%}
+h1{font-size:18px;margin:0 0 4px;font-weight:600;display:flex;align-items:center;gap:10px}
+.meta{color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:18px}
+.meta b{color:var(--text);font-weight:500} .meta code{font-family:var(--mono);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;margin-bottom:18px}
+.panel>header{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border)}
+.panel>header h2{font-size:13px;font-weight:600;margin:0}
+.panel>header .hint{color:var(--subtle);font-size:12px}
+.panel>header .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pad{padding:14px 16px}
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border:1px solid var(--border);border-radius:8px;margin-bottom:18px}
+.kpi{padding:14px 18px;border-right:1px solid var(--border)} .kpi:last-child{border-right:0}
+.kpi .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.kpi .l{color:var(--muted);font-size:12px} .kpi .d{color:var(--subtle);font-size:11.5px;font-family:var(--mono)}
+/* tables */
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--subtle);font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);background:#fafbfc;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #eef0f3;vertical-align:middle;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+tr.link{cursor:pointer} tr.link:hover td{background:#f8fafc}
+.mono{font-family:var(--mono);font-size:12px} .muted{color:var(--muted)} .subtle{color:var(--subtle)} .num{text-align:right}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border:1px solid var(--border-strong);border-radius:4px;color:var(--muted);background:#fff;white-space:nowrap}
+.rw{display:inline-block;min-width:38px;text-align:center;font-family:var(--mono);font-size:11.5px;padding:1px 6px;border-radius:4px}
+.rw.ok{background:var(--ok-soft);color:var(--ok)} .rw.bad{background:var(--bad-soft);color:var(--bad)} .rw.run{background:var(--accent-soft);color:var(--run)}
+/* status icons */
+.ic{width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px}
+.spin{animation:spin 1s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
+/* timeline */
+.gantt{position:relative;padding:8px 16px 14px}
+.g-axis{position:relative;height:22px;margin-left:220px;border-bottom:1px solid var(--border)}
+.g-axis span{position:absolute;top:2px;font-size:10.5px;color:var(--subtle);transform:translateX(-50%);font-family:var(--mono)}
+.g-row{display:flex;align-items:center;height:26px;border-bottom:1px dashed #eef0f3}
+.g-row .lab{width:220px;flex:none;font-family:var(--mono);font-size:11.5px;padding-right:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.g-track{position:relative;flex:1;height:14px}
+.g-seg{position:absolute;top:0;height:14px;border-radius:2px;min-width:2px}
+.g-seg.fail{outline:2px solid var(--bad);outline-offset:-2px}
+.g-seg.run{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px)!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* stepper */
+.steps{display:flex;border:1px solid var(--border);border-radius:8px;background:var(--panel);margin-bottom:18px;overflow:auto}
+.step{flex:1;min-width:118px;padding:10px 14px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
+.step:last-child{border-right:0}
+.step .n{display:flex;align-items:center;gap:7px;font-weight:600;font-size:12.5px;text-transform:capitalize}
+.step .t{font-size:11.5px;color:var(--subtle);font-family:var(--mono)}
+/* tabs */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tabs a{padding:8px 12px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500}
+.tabs a:hover{color:var(--text)} .tabs a.on{color:var(--text);border-bottom-color:var(--accent)}
+.tabs .c{font-size:11px;color:var(--subtle);margin-left:4px}
+/* code */
+.code{font:12px/1.6 var(--mono);background:#fbfcfd;border-top:1px solid var(--border);overflow:auto;max-height:70vh}
+.code table{width:auto;min-width:100%} .code td{padding:0 12px;border:0;white-space:pre;vertical-align:top}
+.code td.ln{color:#a3acb9;text-align:right;user-select:none;padding-right:14px;border-right:1px solid var(--border);background:#f6f7f9;position:sticky;left:0}
+.code tr.add td.tx{background:#e9f7ee} .code tr.del td.tx{background:#fdecea} .code tr.hunk td.tx{color:#6366f1;background:#f2f3fe}
+.code tr.file td{background:#eef1f5;font-weight:600;padding:5px 12px}
+.code tr.hl td.tx{background:#fff7e0}
+.lvl-ok{color:var(--ok)} .lvl-fail{color:var(--bad);font-weight:600} .lvl-run{color:var(--run)} .lvl-retry{color:var(--warn);font-weight:600}
+.toolbar{display:flex;gap:8px;align-items:center}
+input.search{border:1px solid var(--border-strong);border-radius:6px;padding:5px 9px;font:inherit;font-size:12.5px;width:260px;background:#fff}
+label.chk{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:12px;cursor:pointer}
+/* doc */
+.doc{padding:6px 22px 18px;max-width:900px;font-size:13.5px;line-height:1.65}
+.doc h1,.doc h2,.doc h3{font-size:15px;margin:18px 0 6px} .doc h1{font-size:17px}
+.doc code{font-family:var(--mono);font-size:12px;background:#f1f3f6;padding:1px 4px;border-radius:3px}
+.doc pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:6px;overflow:auto} .doc pre code{background:none;color:inherit;padding:0}
+.doc ul{padding-left:20px}
+/* split views */
+.split{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:420px}
+.files{border-right:1px solid var(--border);overflow:auto;max-height:75vh}
+.files h6{margin:0;padding:8px 14px;font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--subtle);background:#fafbfc;border-bottom:1px solid var(--border);border-top:1px solid var(--border)}
+.files h6:first-child{border-top:0}
+.files a{display:flex;gap:8px;padding:5px 14px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-left:2px solid transparent}
+.files a:hover{background:#f8fafc;color:var(--text)} .files a.on{background:var(--accent-soft);color:var(--text);border-left-color:var(--accent)}
+.files a .p{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files a .s{color:var(--subtle)}
+/* attempts + agent */
+.tl{padding:6px 16px 10px}
+.tl-item{display:grid;grid-template-columns:20px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #eef0f3}
+.tl-item:last-child{border-bottom:0}
+.tl-item h4{margin:0;font-size:13px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tl-item ul{margin:6px 0 0;padding-left:16px;color:var(--muted);font-size:12.5px} .tl-item li{margin:3px 0;word-break:break-word}
+.cmd{font:12px/1.5 var(--mono);background:#0f172a;color:#cbe3ff;padding:6px 10px;border-radius:5px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.out{font:11.5px/1.5 var(--mono);background:#f6f7f9;border:1px solid var(--border);padding:8px 10px;border-radius:5px;margin-top:6px;white-space:pre-wrap;max-height:260px;overflow:auto}
+details summary{cursor:pointer;color:var(--subtle);font-size:12px;margin-top:6px}
+.msg{white-space:pre-wrap;color:#253041}
+.btn{border:1px solid var(--border-strong);background:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--text)}
+.btn:hover{background:#f8fafc}
+.empty{padding:28px 16px;color:var(--subtle);text-align:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+dl.kv{display:grid;grid-template-columns:150px 1fr;margin:0;padding:12px 16px;gap:7px 12px;font-size:12.5px}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;min-width:0;word-break:break-word}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><b>Task Factory Console</b><span>pallets/click → Harbor 0.25</span></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="side-foot" id="foot"></div>
+</aside>
+<div class="main">
+  <div class="top"><div class="crumb" id="crumb"></div><div class="live" id="live"></div></div>
+  <div class="content" id="view"></div>
+</div>
+<script>
+"use strict";
+const CAT = {A:"param type",B:"command structure",C:"param interaction",D:"help output",E:"runtime utility"};
+const STAGES = ["implement","verify","mutate","review","package","nop","oracle"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDur = s => s == null ? "–" : s < 60 ? `${Math.round(s)}s` : `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, "0")}s`;
+const fmtSize = n => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+const clock = t => new Date(t * 1000).toLocaleTimeString([], {hour12: false});
+const ICON = {
+  ok:   `<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#15803d"/><path d="M4.6 8.2l2.2 2.2 4.6-4.8" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  fail: `<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#c2261d"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+  run:  `<svg class="ic spin" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" stroke="#dbe5fb" stroke-width="2" fill="none"/><path d="M8 1.5a6.5 6.5 0 0 1 6.5 6.5" stroke="#2563eb" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  retry:`<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#b45309"/><path d="M11 6.2A3.4 3.4 0 1 0 11.3 9" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M11.4 3.8v2.6H8.8" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  wait: `<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" stroke="#c4cbd6" stroke-width="1.6" fill="none" stroke-dasharray="2.5 2.5"/></svg>`,
+};
+let S = null, route = [], cache = {}, fileSel = null, logFollow = true;
+
+/* ------------------------------------------------------------------ derived state */
+function model() {                                  // replay the event log into tasks / stages / segments
+  const ev = S.events, t0 = ev.length ? ev[0].t : 0, now = Date.now() / 1000;
+  const live = ev.length && ev[ev.length - 1].stage !== "done" && now - ev[ev.length - 1].t < 900;
+  const end = live ? now : (ev.length ? ev[ev.length - 1].t : 0);
+  const T = {}, open = {};
+  for (const e of ev) {
+    const r = T[e.task] ??= {stages: {}, dur: {}, segs: [], attempt: 0, first: e.t, last: e.t, msg: ""};
+    r.last = e.t; r.msg = e.msg;
+    if (e.stage === "implement" && e.status === "run") { r.attempt++; for (const s of STAGES.slice(1)) delete r.stages[s]; }
+    const key = e.task + "|" + e.stage;
+    if (e.status === "run") open[key] = e.t;
+    else if (open[key] != null) {
+      r.segs.push({stage: e.stage, a: open[key], b: e.t, st: e.status}); r.dur[e.stage] = (r.dur[e.stage] || 0) + e.t - open[key]; delete open[key];
+    }
+    r.stages[e.stage] = e.status === "retry" ? "retry" : e.status;
+  }
+  for (const [key, a] of Object.entries(open)) {         // still running
+    const [task, stage] = key.split("|"); T[task].segs.push({stage, a, b: end, st: "run"});
+  }
+  const report = Object.fromEntries((S.report?.tasks || []).map(t => [t.id, t]));
+  const status = id => {
+    const r = T[id], rep = report[id];
+    if (r && Object.values(r.stages).includes("run")) return "run";
+    if (rep) return rep.harbor?.valid ? "ok" : "fail";
+    if (r && r.stages.package === "fail") return "fail";
+    if (S.tasks.includes(id)) return "ok";
+    return r ? "run" : "wait";
+  };
+  return {T, t0, end, live, report, status};
+}
+
+/* ------------------------------------------------------------------ chrome */
+function renderChrome(M) {
+  const rep = S.report, ids = S.proposals.length ? S.proposals.map(p => p.id) : S.tasks;
+  const nav = (href, label, k = "", on = false, icon = "") =>
+    `<a href="${href}" class="${on ? "on" : ""}">${icon}<span class="grow" style="font-family:inherit;font-size:13px">${label}</span><span class="k">${k}</span></a>`;
+  const r0 = route[0] || "overview";
+  $("nav").innerHTML = `<h6>Run</h6>` +
+    nav("#/overview", "Overview", "", r0 === "overview") + nav("#/timeline", "Timeline", "", r0 === "timeline") +
+    nav("#/log", "Pipeline log", S.events.length, r0 === "log") + nav("#/proposals", "Proposals", S.proposals.length, r0 === "proposals") +
+    `<h6>Candidates · ${ids.length}</h6>` + ids.map(id => {
+      const p = S.proposals.find(x => x.id === id);
+      return `<a href="#/task/${id}" class="${route[1] === id ? "on" : ""}" title="${esc(p?.title || "")}">${ICON[M.status(id)]}<span class="grow">${esc(id)}</span><span class="k">${p?.category || ""}</span></a>`;
+    }).join("");
+  $("foot").innerHTML = rep ? `Repository <code>pallets/click</code><br>Base <code>${rep.base_tag}</code> · <code>${rep.base_commit.slice(0, 10)}</code><br>Harbor <code>0.25</code> · reports <code>${S.reports.length}</code>` : "";
+  const last = S.events[S.events.length - 1];
+  $("live").innerHTML = !last ? `<span class="subtle">No run recorded yet</span>` : M.live
+    ? `${ICON.run}<span><b style="color:var(--text)">Running</b> · <span class="mono">${esc(last.task)}</span> · ${esc(last.stage)} · ${esc(shortMsg(last.msg)).slice(0, 90)}</span>`
+    : `${ICON.ok}<span>Idle · last run finished ${clock(last.t)} · ${esc(shortMsg(last.msg))}</span>`;
+}
+
+/* ------------------------------------------------------------------ views */
+function kpis(M) {
+  const T = S.report?.tasks || [];
+  const valid = T.filter(t => t.harbor?.valid).length, f2p = T.reduce((a, t) => a + t.f2p, 0);
+  const k = T.reduce((a, t) => a + t.mutation.killed, 0), n = T.reduce((a, t) => a + t.mutation.total, 0);
+  const ag = Object.values(S.agent).filter(v => typeof v === "number");
+  const cell = (v, l, d) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="d">${d}</div></div>`;
+  return `<div class="kpis">` +
+    cell(`${valid}/${T.length}`, "Valid tasks", "nop 0.0 · oracle 1.0") +
+    cell(f2p, "Feature tests (F2P)", "measured in Docker") +
+    cell((S.report?.baseline_passing || 0).toLocaleString(), "Regression tests (P2P)", "per task, full suite") +
+    cell(n ? `${Math.round(100 * k / n)}%` : "–", "Mutation score", `${k}/${n} mutants killed`) +
+    cell(ag.length ? `${ag.filter(v => v === 1).length}/${ag.length}` : "–", "Solved by real agent", "terminus-2 · gemini") + `</div>`;
+}
+
+function taskTable(M) {
+  const ids = S.tasks;
+  if (!ids.length) return `<div class="empty">No task packages yet.</div>`;
+  return `<table><thead><tr><th></th><th>Task</th><th>Category</th><th class="num">Attempts</th><th class="num">F2P</th><th class="num">P2P</th>
+    <th class="num">Mutation</th><th>nop</th><th>oracle</th><th>Agent</th><th class="num">Build time</th></tr></thead><tbody>` +
+    ids.map(id => {
+      const t = M.report[id] || {}, h = t.harbor || {}, a = S.agent[id], r = M.T[id];
+      const rw = (v, want) => v == null ? `<span class="subtle">–</span>` : `<span class="rw ${v === want ? "ok" : "bad"}">${v.toFixed(1)}</span>`;
+      const agent = a == null ? `<span class="subtle">–</span>` : a === "running" ? `<span class="rw run">running</span>` : `<span class="rw ${a === 1 ? "ok" : "bad"}">${a.toFixed(2)}</span>`;
+      const build = r ? (M.status(id) === "run" ? M.end : r.last) - r.first : null;
+      return `<tr class="link" data-go="#/task/${id}"><td style="width:28px">${ICON[M.status(id)]}</td><td class="mono">${id}</td>
+        <td><span class="tag">${t.category || ""} · ${CAT[t.category] || ""}</span></td><td class="num">${t.attempts ?? "–"}</td>
+        <td class="num">${t.f2p ?? "–"}</td><td class="num">${t.p2p?.toLocaleString() ?? "–"}</td>
+        <td class="num">${t.mutation ? `${t.mutation.killed}/${t.mutation.total}` : "–"}</td><td>${rw(h.nop, 0)}</td><td>${rw(h.oracle, 1)}</td>
+        <td>${agent}</td><td class="num mono">${fmtDur(build)}</td></tr>`;
+    }).join("") + `</tbody></table>`;
+}
+
+function gantt(M, rows) {
+  const span = Math.max(1, M.end - M.t0), steps = [15, 30, 60, 120, 300, 600, 900, 1800];
+  const tick = steps.find(s => span / s <= 8) || 3600;
+  let axis = "";
+  for (let s = 0; s <= span; s += tick) axis += `<span style="left:${100 * s / span}%">${fmtDur(s)}</span>`;
+  const body = rows.filter(id => M.T[id]).map(id => {
+    const r = M.T[id];
+    return `<div class="g-row"><div class="lab">${ICON[id === "run" ? (M.live ? "run" : "ok") : M.status(id)]}<a href="${id === "run" ? "#/log" : "#/task/" + id}">${esc(id)}</a></div><div class="g-track">` +
+      r.segs.map(g => `<div class="g-seg ${g.st}" title="${g.stage} · ${g.st} · ${fmtDur(g.b - g.a)}" style="left:${100 * (g.a - M.t0) / span}%;width:${100 * (g.b - g.a) / span}%;background:var(--s-${g.stage})"></div>`).join("") +
+      `</div></div>`;
+  }).join("");
+  const legend = ["baseline","propose",...STAGES].map(s => `<span><i style="background:var(--s-${s})"></i>${s}</span>`).join("");
+  return body ? `<div class="gantt"><div class="g-axis">${axis}</div>${body}</div><div class="pad" style="border-top:1px solid var(--border)"><div class="legend">${legend}<span>· striped = running · red outline = gate failed</span></div></div>`
+              : `<div class="empty">No events recorded. Start a run with <span class="mono">python3 -m factory run</span>.</div>`;
+}
+
+function viewOverview(M) {
+  const rep = S.report;
+  const ids = ["run", ...(S.proposals.length ? S.proposals.map(p => p.id) : S.tasks)];
+  return `<h1>Run overview</h1>
+    <div class="meta"><span>Repository <b>pallets/click</b></span><span>Base <code>${rep?.base_commit || "–"}</code> (${rep?.base_tag || ""})</span>
+    <span>Generator <b>${esc(S.propose_model || "–")}</b></span><span>Last run <b>${fmtDur(rep?.seconds)}</b></span><span>Events <b>${S.events.length}</b></span></div>
+    ${kpis(M)}
+    <section class="panel"><header><h2>Stage timeline</h2><span class="hint">wall-clock time of every gate, per candidate</span><div class="right"><a class="btn" href="#/timeline">Expand</a></div></header>${gantt(M, ids)}</section>
+    <section class="panel"><header><h2>Task packages</h2><span class="hint">tasks/&lt;id&gt; · click a row for details, logs and artifacts</span></header>${taskTable(M)}</section>`;
+}
+
+function viewTimeline(M) {
+  const ids = ["run", ...(S.proposals.length ? S.proposals.map(p => p.id) : S.tasks)];
+  return `<h1>Timeline</h1><div class="meta"><span>Each bar is one gate run. Hover a bar for stage, result and duration.</span></div>
+    <section class="panel">${gantt(M, ids)}</section>
+    <section class="panel"><header><h2>Stage durations</h2><span class="hint">total seconds per stage, all attempts</span></header>
+    <table><thead><tr><th>Candidate</th>${STAGES.map(s => `<th class="num">${s}</th>`).join("")}<th class="num">Total</th></tr></thead><tbody>${
+      ids.filter(id => M.T[id] && id !== "run").map(id => { const d = M.T[id].dur;
+        return `<tr class="link" data-go="#/task/${id}"><td class="mono">${id}</td>${STAGES.map(s => `<td class="num mono">${d[s] != null ? fmtDur(d[s]) : "–"}</td>`).join("")}<td class="num mono">${fmtDur(M.T[id].last - M.T[id].first)}</td></tr>`; }).join("")
+    }</tbody></table></section>`;
+}
+
+const shortMsg = m => m.startsWith("[{") ? (() => { try { return JSON.parse(m).map(p => p.id).join(", "); } catch (e) { return m; } })() : m;
+function logText() {                                  // same lines as work/pipeline.log, in the browser's clock
+  return S.events.map(e => `${clock(e.t)} [${e.task}] ${e.stage} ${e.status}${e.msg ? ": " + shortMsg(e.msg) : ""}`).join("\n");
+}
+function viewLog() {
+  return `<h1>Pipeline log</h1><div class="meta"><span>work/events.jsonl → work/pipeline.log · every stage of every candidate, in order</span></div>
+    <section class="panel"><header><div class="toolbar"><input class="search" id="q" placeholder="Filter (task, stage, text)…" value="${esc(cache.q || "")}">
+      <label class="chk"><input type="checkbox" id="onlybad" ${cache.onlybad ? "checked" : ""}> problems only</label>
+      <label class="chk"><input type="checkbox" id="follow" ${logFollow ? "checked" : ""}> follow</label></div>
+      <div class="right"><span class="hint" id="logcount"></span></div></header><div class="code" id="logbox" style="max-height:74vh"></div></section>`;
+}
+function fillLog() {
+  const box = $("logbox"); if (!box) return;
+  const q = (cache.q || "").toLowerCase(), lines = logText().split("\n").filter(Boolean);
+  const shown = lines.map((l, i) => [i + 1, l]).filter(([, l]) => (!q || l.toLowerCase().includes(q)) && (!cache.onlybad || / (fail|retry)\b/.test(l)));
+  $("logcount").textContent = `${shown.length} / ${lines.length} lines`;
+  box.innerHTML = `<table>${shown.map(([n, l]) => {
+    const m = l.match(/^(\S+) \[([^\]]+)\] (\S+) (\S+)(.*)$/);
+    const body = m ? `<span class="subtle">${m[1]}</span> <span style="color:#334155">[${esc(m[2])}]</span> ${esc(m[3])} <span class="lvl-${m[4]}">${m[4]}</span>${esc(m[5])}` : esc(l);
+    return `<tr><td class="ln">${n}</td><td class="tx">${body}</td></tr>`; }).join("")}</table>`;
+  if (logFollow) box.scrollTop = box.scrollHeight;
+}
+
+function viewProposals(M) {
+  return `<h1>Proposals</h1><div class="meta"><span>cache/llm/propose.json · 2 candidates per category · model <b>${esc(S.propose_model || "–")}</b></span></div>
+    <section class="panel"><table><thead><tr><th></th><th>Cat.</th><th>Candidate</th><th>Proposal</th><th>New identifiers</th><th>Files</th></tr></thead><tbody>${
+      S.proposals.map(p => `<tr class="${S.tasks.includes(p.id) ? "link" : ""}" data-go="${S.tasks.includes(p.id) ? "#/task/" + p.id : ""}">
+        <td style="width:28px">${ICON[M.status(p.id)]}</td><td><span class="tag">${p.category}</span></td><td class="mono">${esc(p.id)}</td>
+        <td><b style="font-weight:600">${esc(p.title)}</b><div class="muted" style="font-size:12px">${esc(p.summary)}</div></td>
+        <td class="mono" style="font-size:11.5px">${(p.new_identifiers || []).map(esc).join("<br>")}</td><td class="mono subtle" style="font-size:11.5px">${(p.files || []).map(esc).join("<br>")}</td></tr>`).join("")
+    }</tbody></table></section>`;
+}
+
+/* --- task view */
+function md(src) {                                     // minimal, escaped markdown renderer
+  const out = [], lines = esc(src || "").split("\n"); let code = null, list = false;
+  const inline = s => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  for (const l of lines) {
+    if (l.startsWith("```")) { if (code) { out.push(`<pre><code>${code.join("\n")}</code></pre>`); code = null; } else code = []; continue; }
+    if (code) { code.push(l); continue; }
+    const li = l.match(/^\s*[-*] (.*)/);
+    if (li) { if (!list) { out.push("<ul>"); list = true; } out.push(`<li>${inline(li[1])}</li>`); continue; }
+    if (list) { out.push("</ul>"); list = false; }
+    const h = l.match(/^(#{1,4}) (.*)/);
+    if (h) out.push(`<h${Math.min(3, h[1].length)}>${inline(h[2])}</h${Math.min(3, h[1].length)}>`);
+    else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+  }
+  if (code) out.push(`<pre><code>${code.join("\n")}</code></pre>`); if (list) out.push("</ul>");
+  return out.join("");
+}
+function codeView(text, kind = "") {
+  const lines = (text ?? "").replace(/\n$/, "").split("\n");
+  let ln = 0;
+  return `<div class="code"><table>${lines.map(l => {
+    let cls = "";
+    if (kind === "diff") cls = l.startsWith("+++") || l.startsWith("---") ? "file" : l.startsWith("@@") ? "hunk" : l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : "";
+    if (kind === "log" && /\b(FAILED|ERROR|Error|Traceback|REGRESSION|FAIL )/.test(l)) cls = "hl";
+    return `<tr class="${cls}"><td class="ln">${++ln}</td><td class="tx">${esc(l) || " "}</td></tr>`;
+  }).join("")}</table></div>`;
+}
+function stepper(M, id) {
+  const r = M.T[id], rep = M.report[id];
+  return `<div class="steps">${STAGES.map(s => {
+    let st = r?.stages[s] || (rep ? "ok" : "wait");
+    if (s === "implement" && st === "retry") st = "retry";
+    const label = s === "implement" && (r?.attempt || rep?.attempts) ? `implement · ${r?.attempt || rep.attempts}×` : s;
+    return `<div class="step"><div class="n">${ICON[st] || ICON.wait}${label}</div><div class="t">${r?.dur[s] != null ? fmtDur(r.dur[s]) : "–"}</div></div>`;
+  }).join("")}</div>`;
+}
+function viewTask(M, id, tab) {
+  const D = cache["task:" + id], p = S.proposals.find(x => x.id === id) || {}, t = M.report[id] || {};
+  const tabs = [["overview", "Overview"], ["instruction", "Instruction"], ["tests", "Tests", D?.f2p?.length], ["patch", "Patch"],
+                ["attempts", "Attempts", D?.attempts?.length], ["agent", "Agent run", D?.agent?.steps?.filter(s => s.source === "agent").length], ["artifacts", "Logs & artifacts", D?.artifacts?.length]];
+  let body = `<div class="empty">Loading…</div>`;
+  if (D && !D.missing) body = ({overview: tabOverview, instruction: d => `<section class="panel"><header><h2>instruction.md</h2><span class="hint">the only file the agent sees</span></header><div class="doc">${md(d.instruction)}</div></section>`,
+    tests: d => `<section class="panel"><header><h2 class="mono">${esc(d.test_path || "")}</h2><span class="hint">${d.f2p?.length || 0} fail-to-pass · ${d.p2p_count.toLocaleString()} pass-to-pass (measured)</span></header>${codeView(d.tests)}</section>`,
+    patch: d => `<section class="panel"><header><h2>solution/solution.patch</h2><span class="hint">reference implementation, applied by the oracle agent</span></header>${codeView(d.patch, "diff")}</section>`,
+    attempts: tabAttempts, agent: tabAgent, artifacts: tabArtifacts})[tab](D, M, id);
+  else if (D?.missing) body = `<div class="empty">This candidate has no task package (not built or rejected). See the <a href="#/log" style="color:var(--accent)">pipeline log</a>.</div>`;
+  return `<h1>${ICON[M.status(id)]}<span class="mono" style="font-size:16px">${esc(id)}</span></h1>
+    <div class="meta"><span><b>${esc(p.title || "")}</b></span><span>Category <b>${p.category || t.category || ""} · ${CAT[p.category || t.category] || ""}</b></span>
+      <span>Attempts <b>${t.attempts ?? M.T[id]?.attempt ?? "–"}</b></span><span>F2P <b>${t.f2p ?? "–"}</b></span>
+      <span>Mutation <b>${t.mutation ? `${t.mutation.killed}/${t.mutation.total}` : "–"}</b></span><span>Built in <b>${M.T[id] ? fmtDur((M.status(id) === "run" ? M.end : M.T[id].last) - M.T[id].first) : "–"}</b></span></div>
+    ${stepper(M, id)}
+    <nav class="tabs">${tabs.map(([k, l, c]) => `<a href="#/task/${id}/${k}" class="${k === tab ? "on" : ""}">${l}${c != null ? `<span class="c">${c}</span>` : ""}</a>`).join("")}</nav>${body}`;
+}
+function tabOverview(D, M, id) {
+  const p = S.proposals.find(x => x.id === id) || {}, t = M.report[id] || {}, h = t.harbor || {};
+  const ev = S.events.filter(e => e.task === id);
+  return `<div class="grid2"><div>
+    <section class="panel"><header><h2>Feature</h2></header><dl class="kv">
+      <dt>Title</dt><dd>${esc(p.title || "")}</dd><dt>Summary</dt><dd>${esc(p.summary || "")}</dd>
+      <dt>New identifiers</dt><dd class="mono">${(p.new_identifiers || []).map(esc).join(", ")}</dd>
+      <dt>Files changed</dt><dd class="mono">${(p.files || []).map(esc).join(", ")}</dd></dl></section>
+    <section class="panel"><header><h2>Validation</h2></header><dl class="kv">
+      <dt>Harbor nop</dt><dd>${h.nop != null ? `<span class="rw ${h.nop === 0 ? "ok" : "bad"}">${h.nop.toFixed(1)}</span> <span class="subtle">expected 0.0</span>` : "–"}</dd>
+      <dt>Harbor oracle</dt><dd>${h.oracle != null ? `<span class="rw ${h.oracle === 1 ? "ok" : "bad"}">${h.oracle.toFixed(1)}</span> <span class="subtle">expected 1.0</span>` : "–"}</dd>
+      <dt>Fail-to-pass</dt><dd>${D.f2p?.length ?? "–"} feature tests</dd><dt>Pass-to-pass</dt><dd>${D.p2p_count.toLocaleString()} regression tests</dd>
+      <dt>Mutation</dt><dd>${t.mutation ? `${t.mutation.killed}/${t.mutation.total} killed` + (t.mutation.survivors?.length ? `<div class="mono subtle" style="font-size:11px;margin-top:4px">survived: ${t.mutation.survivors.map(esc).join("<br>")}</div>` : "") : "–"}</dd>
+      <dt>Real agent</dt><dd>${S.agent[id] == null ? "not run" : S.agent[id] === "running" ? "running" : `reward ${S.agent[id].toFixed(2)} (${esc(D.agent?.model || "")})`}</dd></dl></section>
+    </div><section class="panel"><header><h2>Events</h2><span class="hint">${ev.length} for this candidate</span></header>
+      <div class="code" style="max-height:62vh"><table>${ev.map((e, i) => `<tr><td class="ln">${clock(e.t)}</td><td class="tx">${esc(e.stage)} <span class="lvl-${e.status}">${e.status}</span> ${esc(shortMsg(e.msg))}</td></tr>`).join("") || `<tr><td class="tx subtle">No events recorded for this candidate in the last run.</td></tr>`}</table></div></section></div>`;
+}
+function tabAttempts(D) {
+  if (!D.attempts?.length) return `<div class="empty">No attempts recorded.</div>`;
+  return `<section class="panel"><header><h2>Generation attempts</h2><span class="hint">each failed gate sends its measured problems back to the model</span></header><div class="tl">${
+    D.attempts.map((a, i) => { const ok = !a.problems.length;
+      return `<div class="tl-item">${ok ? ICON.ok : ICON.retry}<div><h4>Attempt ${i + 1}<span class="tag">${esc(a.model || "")}</span>
+        <span class="muted" style="font-weight:400">F2P ${a.f2p}${a.mutation ? ` · mutants ${a.mutation.killed}/${a.mutation.total}` : ""} · ${ok ? "passed every gate" : a.problems.length + " problem(s) sent back"}</span>
+        <a class="btn" href="#/task/${D.id}/artifacts" data-file="work/${D.id}/attempt-${i}.pytest.log">pytest log</a>
+        <a class="btn" href="#/task/${D.id}/artifacts" data-file="cache/llm/${D.id}/implement-${i}.json">model response</a></h4>
+        ${ok ? "" : `<ul>${a.problems.map(p => `<li>${esc(p).slice(0, 900)}</li>`).join("")}</ul>`}</div></div>`; }).join("")
+  }</div></section>`;
+}
+function tabAgent(D) {
+  const g = D.agent;
+  if (!g) return `<section class="panel"><div class="empty">No real-agent run for this task yet.<div class="cmd" style="text-align:left;margin:12px auto;max-width:760px">harbor run -p tasks/${esc(D.id)} -a terminus-2 -m gemini/gemini-3.8-flash -k 1 -o work/agent-eval/${esc(D.id)} -y --env-file .env</div></div></section>`;
+  const steps = g.steps.filter(s => s.source === "agent"), m = g.metrics || {};
+  const reward = typeof g.reward === "number" ? `<span class="rw ${g.reward === 1 ? "ok" : "bad"}">${g.reward.toFixed(2)}</span>` : `<span class="rw run">running</span>`;
+  return `<div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi"><div class="v">${reward}</div><div class="l">Reward</div><div class="d">Harbor verifier</div></div>
+      <div class="kpi"><div class="v">${steps.length}</div><div class="l">Agent steps</div><div class="d">${esc(g.model || "")}</div></div>
+      <div class="kpi"><div class="v">${steps.reduce((a, s) => a + s.commands.length, 0)}</div><div class="l">Shell commands</div><div class="d">terminus-2</div></div>
+      <div class="kpi"><div class="v">${m.total_prompt_tokens ? Math.round(m.total_prompt_tokens / 1000) + "k" : "–"}</div><div class="l">Prompt tokens</div><div class="d">${m.total_completion_tokens ? Math.round(m.total_completion_tokens / 1000) + "k completion" : ""}</div></div></div>
+    <section class="panel"><header><h2>Trajectory</h2><span class="hint">what the agent thought, what it typed, what the terminal returned</span></header><div class="tl">${
+      steps.map(s => `<div class="tl-item"><span class="mono subtle" style="font-size:11px;padding-top:2px">${s.id}</span><div>
+        <div class="subtle mono" style="font-size:11px">${s.time ? clock(Date.parse(s.time) / 1000) : ""}</div><div class="msg">${esc(s.message)}</div>
+        ${s.commands.map(c => `<div class="cmd">$ ${esc(c.replace(/\n$/, ""))}</div>`).join("")}
+        ${s.output ? `<details><summary>terminal output</summary><div class="out">${esc(s.output)}</div></details>` : ""}</div></div>`).join("")
+    }</div></section>${g.verifier ? `<section class="panel"><header><h2>Verifier output</h2></header>${codeView(g.verifier, "log")}</section>` : ""}`;
+}
+const shortPath = (p, id) => p.slice(p.indexOf(`/${id}/`) + id.length + 2)   // path inside the task's folder
+  .replace(/(^|\/)\d{4}-\d\d-\d\d__[\d-]+\/[^/]+__\w+\//, "$1");                     // drop Harbor job/trial dir names
+function tabArtifacts(D) {
+  const groups = {};
+  for (const a of D.artifacts) (groups[a.group] ??= []).push(a);
+  if (!fileSel || !D.artifacts.some(a => a.path === fileSel)) fileSel = (D.artifacts.find(a => a.path.endsWith("pytest.log")) || D.artifacts[0])?.path;
+  const f = cache["file:" + fileSel];
+  let viewer = `<div class="empty">Select a file.</div>`;
+  if (fileSel && !f) { loadFile(fileSel); viewer = `<div class="empty">Loading…</div>`; }
+  else if (f) {
+    let text = f.text, kind = /\.(log|txt)$/.test(f.path) ? "log" : /\.patch$/.test(f.path) ? "diff" : "";
+    if (/\.json$/.test(f.path)) { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {} }
+    viewer = `<header style="display:flex;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--border)"><span class="mono" style="font-size:12px">${esc(f.path)}</span><span class="subtle" style="margin-left:auto;font-size:11.5px">${fmtSize(f.size)}</span></header>${codeView(text, kind)}`;
+  }
+  return `<section class="panel"><header><h2>Logs & artifacts</h2><span class="hint">${D.artifacts.length} files: package, attempts, pytest logs, model responses, Harbor trials, agent run</span></header>
+    <div class="split"><div class="files">${Object.entries(groups).map(([g, fs]) => `<h6>${esc(g)} · ${fs.length}</h6>` +
+      fs.map(a => `<a href="#/task/${D.id}/artifacts" data-file="${esc(a.path)}" class="${a.path === fileSel ? "on" : ""}" title="${esc(a.path)}"><span class="p">${esc(shortPath(a.path, D.id))}</span><span class="s">${fmtSize(a.size)}</span></a>`).join("")).join("")}</div>
+      <div style="min-width:0">${viewer}</div></div></section>`;
+}
+
+/* ------------------------------------------------------------------ data + routing */
+async function loadFile(p) {
+  const r = await fetch("/api/file?path=" + encodeURIComponent(p));
+  cache["file:" + p] = r.ok ? await r.json() : {path: p, size: 0, text: "(file not readable)"}; render();
+}
+async function loadTask(id, force) {
+  if (cache["task:" + id] && !force) return;
+  const r = await fetch("/api/task/" + id);
+  cache["task:" + id] = r.ok ? await r.json() : {id, missing: true}; render();
+}
+function render() {
+  if (!S) return;
+  const M = model(); renderChrome(M);
+  const [v, id, tab = "overview"] = route;
+  const crumbs = {overview: "Overview", timeline: "Timeline", log: "Pipeline log", proposals: "Proposals"};
+  $("crumb").innerHTML = v === "task" ? `Run / Candidates / <b class="mono">${esc(id)}</b>` : `Run / <b>${crumbs[v] || "Overview"}</b>`;
+  if (v === "log") { if (!$("logbox")) { $("view").innerHTML = viewLog(); bindLog(); } fillLog(); return; }
+  const y = window.scrollY, filesScroll = document.querySelector(".files")?.scrollTop;
+  $("view").innerHTML = v === "task" ? viewTask(M, id, tab) : v === "timeline" ? viewTimeline(M) : v === "proposals" ? viewProposals(M) : viewOverview(M);
+  if (v === "task") loadTask(id);
+  window.scrollTo(0, y); if (filesScroll && document.querySelector(".files")) document.querySelector(".files").scrollTop = filesScroll;
+}
+function bindLog() {
+  $("q").oninput = e => { cache.q = e.target.value; fillLog(); };
+  $("onlybad").onchange = e => { cache.onlybad = e.target.checked; fillLog(); };
+  $("follow").onchange = e => { logFollow = e.target.checked; fillLog(); };
+}
+function onRoute() {
+  route = (location.hash.replace(/^#\/?/, "") || "overview").split("/");
+  $("view").innerHTML = ""; window.scrollTo(0, 0); render();
+}
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-file]");
+  if (f) { fileSel = f.dataset.file; if (location.hash === f.getAttribute("href")) { e.preventDefault(); render(); } return; }
+  const r = e.target.closest("tr[data-go]");
+  if (r && r.dataset.go) location.hash = r.dataset.go;
+});
+async function poll() {
+  try {
+    S = await (await fetch("/api/state")).json();
+    
+    const [v, id, tab] = route, live = model().live;
+    if (v === "task" && live && ["overview", "attempts", "agent", "artifacts", undefined].includes(tab)) await loadTask(id, true);
+    else if (v === "task" && tab === "agent" && S.agent[id] === "running") await loadTask(id, true);
+    if (!(v === "task" && tab === "artifacts" && !live)) render(); else renderChrome(model());
+  } catch (err) { $("live").innerHTML = `${ICON.fail}<span>Dashboard server not reachable</span>`; }
+}
+window.addEventListener("hashchange", onRoute);
+onRoute(); poll(); setInterval(poll, 2500);
+</script>
+</body>
+</html>

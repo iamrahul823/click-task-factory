@@ -2,7 +2,7 @@ FAILED tests/test_feature_command_examples_help.py::test_command_empty_examples_
 FAILED tests/test_feature_command_examples_help.py::test_command_examples_with_epilog
 FAILED tests/test_feature_command_examples_help.py::test_command_examples_attribute
 FAILED tests/test_feature_command_examples_help.py::test_command_examples_tuple
-7 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.64s
+7 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 15.35s
 FAIL tests/test_feature_command_examples_help.py::test_command_empty_examples_list
 FAIL tests/test_feature_command_examples_help.py::test_command_examples
 FAIL tests/test_feature_command_examples_help.py::test_command_examples_attribute
