@@ -60,4 +60,4 @@ E         ?           ++
 tests/test_feature_alias_command_group.py:47: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_feature_alias_command_group.py::test_alias_group_help_output_clean
-1 failed, 2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 19.12s
+1 failed, 2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.84s

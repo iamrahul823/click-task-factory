@@ -32,7 +32,7 @@ click@8.5.1 ─► analyze: ast API map + identifier set ─► propose: 2 ideas
 | **Edits are search/replace blocks**, applied by the pipeline (each `search` must match exactly once); the patch is created with `difflib`. | Model-written unified diffs often fail to apply. Whole-file rewrites of `core.py` (3000+ lines) are slow and drift. Search/replace is short and checkable. |
 | **A repair loop** sends the measured problems back to the model (failing test + first assertion lines, broken base tests, non-discriminating tests, surviving mutants, unstated rules). | Most candidates need 1–2 repairs; the logs show why each repair happened (`work/<id>/attempt-N.json`). |
 | **Variation matrix**: 5 behaviour categories (param type, command structure, parameter interaction, help output, runtime utility), each from a different part of click. Proposals must introduce new identifiers not present anywhere in click and not shared with another proposal. | Tasks differ in behaviour, rules and code area, not in wording. |
-| **Verifier restores the base test suite** (`git checkout <base> -- tests && git clean tests`) before it adds the feature tests. | An agent cannot pass by editing or deleting tests. |
+| **The verifier treats the container as hostile** (`tests/test.sh` + `tests/integrity.sh`). Harbor runs the verifier in the container where the agent worked as root. So the verifier (1) kills processes the agent left behind, (2) restores every file outside `src/` and checks them against a hash of the base commit, (3) checks a hash of the Python toolchain (interpreter, stdlib, pytest stack, `.pth` / `*customize` start-up hooks), (4) runs pytest with a fresh bytecode folder and no user site. The expected hashes are measured on the freshly built image (`tests/integrity.expected`); the base image is pinned by digest so the hashes are stable. | Our first verifier only restored files. A cheat suite through real Harbor beat it 7 times out of 10 (`evidence/CHEATS_before_hardening.md`). |
 | **Full suite in every grade** (2434 P2P tests; about 10 s). | Any regression gives 0.0, exactly as the hackathon reward rule says. |
 | **Step-keyed response cache** (`cache/llm/<task>/<step>-<attempt>.json`). | An interrupted run resumes. `--llm replay` rebuilds all tasks with no API key. Judges can audit every model answer. |
 | **Standard library only** in the pipeline. | Nothing to install except Harbor. Repeatable on any Linux/WSL host. |
@@ -42,9 +42,12 @@ click@8.5.1 ─► analyze: ast API map + identifier set ─► propose: 2 ideas
 - Docker Engine with the Compose plugin is available (Harbor uses `docker compose`).
 - The image build has network access (it fetches click at the base commit and pinned
   pytest 9.0.2 from `uv.lock`). Tests run without network (the sandbox uses `--network=none`).
-- "Generated features must not exist upstream": click 8.5.1 is the newest release at the
-  base commit; the novelty filter rejects any proposal whose new identifiers already
-  exist as a function, class or parameter name in `src/click`.
+- "Generated features must not exist upstream": the novelty filter rejects any proposal
+  whose new identifiers already exist in `src/click` at the base commit. After generation,
+  `python -m factory upstream tasks/*` runs every feature test on click's newest `main`
+  (`08b803cf`, 16 Nov 2026): **0 of 76 pass** (`evidence/UPSTREAM.json`), while click's own
+  2,628 tests pass on that image. Some ideas (mutually exclusive options, option groups) exist
+  in third-party libraries such as cloup; they are not in click.
 
 ## 4. Model choices
 
@@ -82,7 +85,18 @@ Tools used to build the pipeline itself: Claude Code (Claude Opus 5.5) as coding
 5. **Harbor matrix** – the official commands, `harbor run -a nop` (must be 0.0) and
    `harbor run -a oracle` (must be 1.0). The verifier logs are copied to `evidence/<id>/`.
 
-Results: [evidence/VALIDATION.md](../evidence/VALIDATION.md).
+6. **Upstream check** – feature tests on click `main` must all fail (see section 3).
+7. **Cheat suite** – `scripts/cheat_suite.py` runs 10 cheating "solutions"
+   (`scripts/cheats/*.sh`) as the oracle's `solve.sh`, so real Harbor executes them in the task
+   container. Each must score 0.0. Cheats: conftest hooks (root, `tests/`), a `pytest.ini`
+   plugin, `sitecustomize.py`, a `.pth` hook, editing installed pytest, planted unchecked-hash
+   `.pyc`, a fake `python` command, a fake `git` that skips the restore, a background process
+   that rewrites `reward.txt`.
+8. **Real agent** – Harbor's `terminus-2` agent with `gemini-3.8-flash` gets only
+   `instruction.md` (`evidence/AGENT_EVAL.json`, trajectories in `evidence/agent-eval/`).
+
+Results: [evidence/VALIDATION.md](../evidence/VALIDATION.md), [evidence/CHEATS.md](../evidence/CHEATS.md),
+[evidence/UPSTREAM.json](../evidence/UPSTREAM.json), [evidence/AGENT_EVAL.json](../evidence/AGENT_EVAL.json).
 
 ## 7. Failure cases and fixes
 
@@ -104,8 +118,24 @@ Manual fixes (environment only; no generated task file was ever edited by hand):
 | root-owned `__pycache__` blocked temp-dir cleanup | sandbox runs with `PYTHONDONTWRITEBYTECODE=1` |
 | Harbor failed with `unknown flag: --project-name` (null reward) | installed the Docker Compose plugin (`docker-compose-v2`) on the host |
 
+Defects we found in our own factory and fixed (code changes, then a full replay):
+
+| Defect | How we found it | Fix |
+|---|---|---|
+| The verifier could be cheated: 7 of 10 cheats scored 1.0 through real Harbor | the cheat suite | process sweep, hash-checked restore and toolchain, fresh bytecode (see section 2). Now 0 of 100 runs (10 cheats × 10 tasks) score above 0.0 |
+| The mutator also changed docstring lines; 4 of 8 "surviving" mutants were text no test can observe | reading the survivor list | `doc_lines()` skips docstrings (unit-tested). Score 44/52 (85%) became 46/51 (90%) with only real code mutants |
+
 ## 8. Limits and next steps
 
+- **The tasks are easy for a current agent.** `terminus-2` + `gemini-3.8-flash` solved 5 of 5
+  (reward 1.0, 5–33 min each). The tasks are clean, well-specified entry-level features with
+  6–9 feature tests each. Next step: a difficulty gate that keeps only tasks a reference agent
+  fails at least once, and multi-file features with more design freedom.
+- Two tasks have very few mutants (`command-examples-help` 1, `context-abort-with` 1), so their
+  100% kill rate is weak evidence.
+- The verifier runs inside the agent's container (Harbor's shared verifier mode). An agent that
+  replaces core system binaries (`bash`, `sha256sum`) could still defeat the hash checks; full
+  protection needs a separate verifier container.
 - Mechanical mutants can be equivalent (they do not change behaviour), so the kill rate is a
   lower bound. Model-written semantic mutants would make it stronger.
 - Changing a prompt does not invalidate the step cache; delete `cache/llm/` to regenerate.

@@ -172,6 +172,17 @@ OPS = [(r" == ", " != "), (r" != ", " == "), (r" <= ", " > "), (r" >= ", " < "),
        (r"^(\s*)raise \w.*$", r"\1pass"), (r"^(\s*)return \S.*$", r"\1return None")]
 
 
+def doc_lines(text):
+    """0-based line numbers inside docstrings / bare string statements (no test can observe them)."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return set()
+    return {i for n in ast.walk(tree)
+            if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)
+            for i in range(n.lineno - 1, n.end_lineno)}
+
+
 def mutants(repo, files):
     """Single-line mutants of added code that still compile; evenly sampled, deterministic."""
     found = []
@@ -180,9 +191,10 @@ def mutants(repo, files):
         sm = difflib.SequenceMatcher(None, old, lines, autojunk=False)
         added = [i for tag, _, _, j1, j2 in sm.get_opcodes() if tag in ("replace", "insert")
                  for i in range(j1, j2)]
+        docs = doc_lines(new)
         for i in added:
             s = lines[i].strip()
-            if not s or s.startswith(("#", "def ", "class ", "@", '"', "'")):
+            if not s or i in docs or s.startswith(("#", "def ", "class ", "@", '"', "'")):
                 continue
             for pat, rep in OPS:
                 mutated = re.sub(pat, rep, lines[i], count=1)
@@ -259,6 +271,8 @@ def package(repo, prop, impl, facts, mutation, model, dest):
     w("solution/solve.sh", (TPL / "solve.sh").read_text())
     w("tests/test.sh", (TPL / "test.sh").read_text().replace("{commit}", repo.commit))
     w("tests/grade.py", (TPL / "grade.py").read_text())
+    w("tests/integrity.sh", (TPL / "integrity.sh").read_text())
+    w("tests/integrity.expected", sandbox.integrity(f"ctf-click-base:{repo.commit[:12]}", repo.commit))
     w("tests/results_plugin.py", sandbox.PLUGIN)
     w(f"tests/{tname}", impl["test_file"])
     w("tests/fail_to_pass.json", json.dumps(facts["f2p"], indent=1) + "\n")
@@ -388,6 +402,26 @@ def validate_task(task_dir, out, log=print):
     r["valid"] = r["nop"] == 0.0 and r["oracle"] == 1.0
     r["seconds"] = round(time.time() - t)
     return r
+
+
+def upstream_check(task_dirs, repo_path, ref="origin/main", log=print):
+    """Run each task's feature tests on a newer upstream commit. A feature that already exists
+    upstream would show passing fail_to_pass tests there; the expected count is 0."""
+    subprocess.run(["git", "-C", repo_path, "fetch", "-q", "origin", ref.split("/")[-1]], check=True)
+    commit = subprocess.run(["git", "-C", repo_path, "rev-parse", ref], capture_output=True,
+                            text=True, check=True).stdout.strip()
+    image, out = sandbox.build(commit, ref), {}
+    for t in map(Path, task_dirs):
+        tests = {f.name: f.read_text() for f in (t / "tests").glob("test_feature_*.py")}
+        f2p = json.loads((t / "tests" / "fail_to_pass.json").read_text())
+        res, _ = sandbox.run(image, files=tests, targets=" ".join(f"tests/{n}" for n in tests))
+        passed = [n for n in f2p if (res or {}).get(n) == "passed"]
+        out[t.name] = {"f2p": len(f2p), "passing_upstream": len(passed), "passed": passed}
+        log(f"[{t.name}] upstream {commit[:10]}: {len(passed)}/{len(f2p)} feature tests pass")
+    rep = {"upstream_ref": ref, "upstream_commit": commit, "tasks": out,
+           "features_found_upstream": sum(1 for v in out.values() if v["passing_upstream"])}
+    (ROOT / "evidence" / "UPSTREAM.json").write_text(json.dumps(rep, indent=1))
+    return rep
 
 
 def summary_md(report):

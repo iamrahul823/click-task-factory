@@ -24,9 +24,18 @@ def main():
                    help="replay = rebuild from cache/llm with no API key")
     v = sub.add_parser("validate", help="run the Harbor nop/oracle matrix on task folders")
     v.add_argument("tasks", nargs="+")
+    up = sub.add_parser("upstream", help="run feature tests on newer upstream click (expect 0 passing)")
+    up.add_argument("tasks", nargs="+")
+    up.add_argument("--repo", default="../click")
+    up.add_argument("--ref", default="origin/main")
     u = sub.add_parser("ui", help="live dashboard: pipeline stages, tasks, real-agent runs")
     u.add_argument("--port", type=int, default=8765)
     a = ap.parse_args()
+
+    if a.cmd == "upstream":
+        rep = pipeline.upstream_check(a.tasks, a.repo, a.ref)
+        print(json.dumps({k: v["passing_upstream"] for k, v in rep["tasks"].items()}, indent=1))
+        sys.exit(1 if rep["features_found_upstream"] else 0)
 
     if a.cmd == "ui":
         from . import ui

@@ -5,11 +5,8 @@
  "f2p": 9,
  "mutation": {
   "total": 8,
-  "killed": 6,
-  "kill_rate": 0.75,
-  "survivors": [
-   "src/click/types.py:1444: :param v4: Allow IPv4 addresses. Defaults to True.  ->  :param v4: Allow IPv4 addresses. Defaults to False.",
-   "src/click/types.py:1445: :param v6: Allow IPv6 addresses. Defaults to True.  ->  :param v6: Allow IPv6 addresses. Defaults to False."
-  ]
+  "killed": 8,
+  "kill_rate": 1.0,
+  "survivors": []
  }
 }

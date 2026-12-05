@@ -2,7 +2,7 @@
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...................                                                      [100%]
-2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.61s
+2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.21s
 PASS tests/test_feature_fallback_command_group.py::test_fallback_group_help_option
 PASS tests/test_feature_fallback_command_group.py::test_fallback_group_invalid_fallback_command
 PASS tests/test_feature_fallback_command_group.py::test_fallback_group_known_command

@@ -31,11 +31,11 @@ step "7. Official validation: harbor oracle (expect 1.0)"
 rm -rf jobs/demo-oracle && harbor run -p "tasks/$T" -a oracle -k 1 -o jobs/demo-oracle --no-delete -y
 echo "reward: $(cat jobs/demo-oracle/*/*/verifier/reward.txt)"
 
-step "8. Integrity: an agent that rigs pytest still scores 0.0"
-bash scripts/integrity_check.sh "tasks/$T" 2>&1 | grep reward
+step "8. Cheat suite: 5 cheating 'solutions' run through real Harbor (expect 0.0 each)"
+python3 scripts/cheat_suite.py "tasks/$T" -j 5 --out work/demo-cheats   --cheats conftest_root,pth_hook,python_wrapper,reward_writer,git_wrapper
 
 step "9. All tasks and evidence"
-cat evidence/VALIDATION.md
+cat evidence/VALIDATION.md evidence/CHEATS.md
 
 # keep the committed run-of-record evidence untouched by the demo run
-git checkout -q -- evidence tasks 2>/dev/null || true
+git checkout -q -- evidence tasks work 2>/dev/null || true

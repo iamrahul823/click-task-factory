@@ -1,5 +1,6 @@
 """Docker sandbox: build the base image once, then run pytest on (base + patch + tests)."""
 
+import functools
 import json
 import subprocess
 import tempfile
@@ -18,6 +19,15 @@ def build(commit, tag):
     subprocess.run(["docker", "build", "-q", "-t", image, "-"], input=dockerfile(commit, tag),
                    text=True, check=True, capture_output=True)
     return image
+
+
+@functools.lru_cache
+def integrity(image, commit):
+    """Expected verifier hashes (toolchain, base files) of a freshly built task image."""
+    p = subprocess.run(["docker", "run", "--rm", "--network=none", "-v", f"{TPL}:/x:ro", image,
+                        "bash", "/x/integrity.sh", "print", commit], capture_output=True, text=True, check=True)
+    assert p.stdout.startswith("toolchain "), p.stdout + p.stderr
+    return p.stdout
 
 
 def run(image, patch="", files=None, targets="tests"):

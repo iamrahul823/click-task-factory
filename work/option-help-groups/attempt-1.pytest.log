@@ -81,4 +81,4 @@ tests/test_feature_option_help_groups.py:74: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_feature_option_help_groups.py::test_help_groups_only_custom
 FAILED tests/test_feature_option_help_groups.py::test_help_option_group - Ass...
-2 failed, 2439 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.13s
+2 failed, 2439 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.76s

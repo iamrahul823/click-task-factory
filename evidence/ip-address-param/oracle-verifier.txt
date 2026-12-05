@@ -2,7 +2,7 @@
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ....................                                                     [100%]
-2443 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.62s
+2443 passed, 24 skipped, 31000 deselected, 1 xfailed in 13.81s
 PASS tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed
 PASS tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed_rejected
 PASS tests/test_feature_ip_address_param.py::test_ipaddress_default

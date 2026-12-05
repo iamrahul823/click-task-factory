@@ -8,7 +8,7 @@
   "killed": 7,
   "kill_rate": 0.875,
   "survivors": [
-   "src/click/core.py:2138: the group routes the execution to the fallback command and passes the  ->  the group routes the execution to the fallback command or passes the"
+   "src/click/core.py:2184: if cmd is None and ctx.token_normalize_func is not None:  ->  if cmd is not None and ctx.token_normalize_func is not None:"
   ]
  }
 }

@@ -49,4 +49,4 @@ E       TypeError: CliRunner.__init__() got an unexpected keyword argument 'mix_
 tests/test_feature_context_abort_with.py:45: TypeError
 =========================== short test summary info ============================
 FAILED tests/test_feature_context_abort_with.py::test_abort_with_stderr - Typ...
-1 failed, 2439 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.76s
+1 failed, 2439 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.80s

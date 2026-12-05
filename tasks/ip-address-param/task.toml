@@ -23,7 +23,7 @@ generator = "click-task-factory"
 generator_model = "gemini-3.1-pro-preview"
 fail_to_pass_count = 9
 pass_to_pass_count = 2434
-mutation_kill_rate = 0.75
+mutation_kill_rate = 1.0
 
 [verifier]
 timeout_sec = 900.0

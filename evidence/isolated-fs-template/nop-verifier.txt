@@ -2,7 +2,7 @@ FAILED tests/test_feature_isolated_fs_template.py::test_no_template_dir_is_empty
 FAILED tests/test_feature_isolated_fs_template.py::test_template_dir_does_not_exist
 FAILED tests/test_feature_isolated_fs_template.py::test_template_dir_is_a_file
 FAILED tests/test_feature_isolated_fs_template.py::test_template_dir_with_temp_dir
-7 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 14.86s
+7 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.64s
 FAIL tests/test_feature_isolated_fs_template.py::test_no_template_dir_is_empty
 FAIL tests/test_feature_isolated_fs_template.py::test_template_dir_as_string
 FAIL tests/test_feature_isolated_fs_template.py::test_template_dir_copies_directories

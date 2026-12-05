@@ -2,7 +2,7 @@ FAILED tests/test_feature_context_abort_with.py::test_abort_with_zero_code - ...
 FAILED tests/test_feature_context_abort_with.py::test_abort_with_stderr - ass...
 FAILED tests/test_feature_context_abort_with.py::test_abort_with_closes_context
 FAILED tests/test_feature_context_abort_with.py::test_abort_with_raises_exit
-6 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.56s
+6 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.87s
 FAIL tests/test_feature_context_abort_with.py::test_abort_with_closes_context
 FAIL tests/test_feature_context_abort_with.py::test_abort_with_custom_code
 FAIL tests/test_feature_context_abort_with.py::test_abort_with_default_code

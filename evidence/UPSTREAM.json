@@ -1,0 +1,57 @@
+{
+ "upstream_ref": "origin/main",
+ "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+ "tasks": {
+  "alias-command-group": {
+   "f2p": 9,
+   "passing_upstream": 0,
+   "passed": []
+  },
+  "command-examples-help": {
+   "f2p": 7,
+   "passing_upstream": 0,
+   "passed": []
+  },
+  "conditionally-required-options": {
+   "f2p": 8,
+   "passing_upstream": 0,
+   "passed": []
+  },
+  "context-abort-with": {
+   "f2p": 6,
+   "passing_upstream": 0,
+   "passed": []
+  },
+  "fallback-command-group": {
+   "f2p": 8,
+   "passing_upstream": 0,
+   "passed": []
+  },
+  "ip-address-param": {
+   "f2p": 9,
+   "passing_upstream": 0,
+   "passed": []
+  },
+  "isolated-fs-template": {
+   "f2p": 7,
+   "passing_upstream": 0,
+   "passed": []
+  },
+  "json-param-type": {
+   "f2p": 8,
+   "passing_upstream": 0,
+   "passed": []
+  },
+  "mutually-exclusive-options": {
+   "f2p": 7,
+   "passing_upstream": 0,
+   "passed": []
+  },
+  "option-help-groups": {
+   "f2p": 7,
+   "passing_upstream": 0,
+   "passed": []
+  }
+ },
+ "features_found_upstream": 0
+}

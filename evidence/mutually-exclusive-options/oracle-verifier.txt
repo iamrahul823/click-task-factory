@@ -2,7 +2,7 @@
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ..................                                                       [100%]
-2441 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.62s
+2441 passed, 24 skipped, 31000 deselected, 1 xfailed in 13.65s
 PASS tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_default_ignored
 PASS tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_multiple
 PASS tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_options_failure
