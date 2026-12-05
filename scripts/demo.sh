@@ -36,3 +36,6 @@ bash scripts/integrity_check.sh "tasks/$T" 2>&1 | grep reward
 
 step "9. All tasks and evidence"
 cat evidence/VALIDATION.md
+
+# keep the committed run-of-record evidence untouched by the demo run
+git checkout -q -- evidence tasks 2>/dev/null || true
