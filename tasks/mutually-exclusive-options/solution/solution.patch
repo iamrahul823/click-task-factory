@@ -1,0 +1,53 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1384,6 +1384,22 @@
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            for param in self.get_params(ctx):
++                if isinstance(param, Option) and param.mutually_exclusive_with:
++                    source = ctx.get_parameter_source(param.name)
++                    if source is not None and source < ParameterSource.DEFAULT_MAP:
++                        for mutex_name in param.mutually_exclusive_with:
++                            mutex_source = ctx.get_parameter_source(mutex_name)
++                            if mutex_source is not None and mutex_source < ParameterSource.DEFAULT_MAP:
++                                mutex_param = next((p for p in self.get_params(ctx) if p.name == mutex_name), None)
++                                opt1 = param.opts[0] if param.opts else param.name
++                                opt2 = mutex_param.opts[0] if mutex_param and mutex_param.opts else mutex_name
++                                raise UsageError(
++                                    f"Illegal usage: `{opt1}` is mutually exclusive with `{opt2}`.",
++                                    ctx=ctx,
++                                )
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2979,6 +2995,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    mutually_exclusive_with: list[str]
+ 
+     def __init__(
+         self,
+@@ -2999,8 +3016,10 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        mutually_exclusive_with: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        self.mutually_exclusive_with = list(mutually_exclusive_with) if mutually_exclusive_with else []
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3217,6 +3236,8 @@
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.mutually_exclusive_with:
++            info_dict["mutually_exclusive_with"] = self.mutually_exclusive_with
+         return info_dict
+ 
+     def get_default(

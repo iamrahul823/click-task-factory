@@ -1,0 +1,20 @@
+repo ../click @ cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (8.5.1)
+baseline: 2434 passing tests
+proposals: ip-address-param(A), json-param-type(A), alias-command-group(B), fallback-command-group(B), mutually-exclusive-options(C), conditionally-required-options(C), option-help-groups(D), command-examples-help(D), context-abort-with(E), isolated-fs-template(E)
+[alias-command-group] attempt 0: 1 problem(s)
+[ip-address-param] attempt 0: 1 problem(s)
+[mutually-exclusive-options] attempt 0: 6 problem(s)
+[alias-command-group] attempt 1: OK
+[ip-address-param] attempt 1: OK
+[mutually-exclusive-options] attempt 1: OK
+[ip-address-param] harbor {'nop': 0.0, 'oracle': 1.0, 'valid': True, 'seconds': 266}
+[alias-command-group] harbor {'nop': 0.0, 'oracle': 1.0, 'valid': True, 'seconds': 267}
+[mutually-exclusive-options] harbor {'nop': 0.0, 'oracle': 1.0, 'valid': True, 'seconds': 270}
+[context-abort-with] attempt 0: 1 problem(s)
+[option-help-groups] attempt 0: 8 problem(s)
+[context-abort-with] attempt 1: OK
+[option-help-groups] attempt 1: 2 problem(s)
+[option-help-groups] attempt 2: OK
+[context-abort-with] harbor {'nop': 0.0, 'oracle': 1.0, 'valid': True, 'seconds': 135}
+[option-help-groups] harbor {'nop': 0.0, 'oracle': 1.0, 'valid': True, 'seconds': 127}
+built 5/5 tasks in 537s -> /mnt/d/Innodata_hacka/click-task-factory/reports/run_20261205_140600.json

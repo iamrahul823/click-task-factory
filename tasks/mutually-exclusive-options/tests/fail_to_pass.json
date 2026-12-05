@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_default_ignored",
+ "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_multiple",
+ "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_options_failure",
+ "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_options_success",
+ "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_resilient_parsing",
+ "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_to_info_dict",
+ "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_with_envvar"
+]

@@ -1,0 +1,34 @@
+repo ../click @ cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (8.5.1)
+baseline: 2434 passing tests
+proposals: ip-address-param(A), json-param-type(A), alias-command-group(B), fallback-command-group(B), mutually-exclusive-options(C), conditionally-required-options(C), option-help-groups(D), command-examples-help(D), context-abort-with(E), isolated-fs-template(E)
+[ip-address-param] attempt 0: 1 problem(s)
+[mutually-exclusive-options] attempt 0: 6 problem(s)
+[alias-command-group] attempt 0: 1 problem(s)
+[ip-address-param] attempt 1: OK
+[mutually-exclusive-options] attempt 1: OK
+[ip-address-param] harbor {'nop': None, 'oracle': None, 'valid': False, 'seconds': 32}
+[mutually-exclusive-options] harbor {'nop': None, 'oracle': None, 'valid': False, 'seconds': 26}
+[alias-command-group] attempt 1: OK
+[alias-command-group] harbor {'nop': None, 'oracle': None, 'valid': False, 'seconds': 20}
+[json-param-type] attempt 0: OK
+[json-param-type] harbor {'nop': None, 'oracle': None, 'valid': False, 'seconds': 24}
+[fallback-command-group] attempt 0: 2 problem(s)
+[conditionally-required-options] attempt 0: 1 problem(s)
+[option-help-groups] attempt 0: 8 problem(s)
+[fallback-command-group] attempt 1: OK
+[conditionally-required-options] attempt 1: 9 problem(s)
+[fallback-command-group] harbor {'nop': None, 'oracle': None, 'valid': False, 'seconds': 20}
+[context-abort-with] attempt 0: 1 problem(s)
+[context-abort-with] attempt 1: OK
+[conditionally-required-options] attempt 2: OK
+[context-abort-with] harbor {'nop': None, 'oracle': None, 'valid': False, 'seconds': 32}
+[conditionally-required-options] harbor {'nop': None, 'oracle': None, 'valid': False, 'seconds': 24}
+[option-help-groups] attempt 1: 2 problem(s)
+[option-help-groups] attempt 2: OK
+[isolated-fs-template] attempt 0: OK
+[option-help-groups] harbor {'nop': None, 'oracle': None, 'valid': False, 'seconds': 25}
+[isolated-fs-template] harbor {'nop': None, 'oracle': None, 'valid': False, 'seconds': 19}
+[command-examples-help] attempt 0: 5 problem(s)
+[command-examples-help] attempt 1: OK
+[command-examples-help] harbor {'nop': None, 'oracle': None, 'valid': False, 'seconds': 23}
+built 0/5 tasks in 878s -> /mnt/d/Innodata_hacka/click-task-factory/reports/run_20261205_134543.json

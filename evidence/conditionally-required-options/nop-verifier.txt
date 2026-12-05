@@ -1,0 +1,14 @@
+FAILED tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_provided
+FAILED tests/test_feature_conditionally_required_options.py::test_required_if_envvar
+FAILED tests/test_feature_conditionally_required_options.py::test_required_if_target_has_default
+FAILED tests/test_feature_conditionally_required_options.py::test_required_if_trigger_has_default
+8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 14.18s
+FAIL tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_missing
+FAIL tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_provided
+FAIL tests/test_feature_conditionally_required_options.py::test_required_if_envvar
+FAIL tests/test_feature_conditionally_required_options.py::test_required_if_missing
+FAIL tests/test_feature_conditionally_required_options.py::test_required_if_not_triggered
+FAIL tests/test_feature_conditionally_required_options.py::test_required_if_provided
+FAIL tests/test_feature_conditionally_required_options.py::test_required_if_target_has_default
+FAIL tests/test_feature_conditionally_required_options.py::test_required_if_trigger_has_default
+fail_to_pass 0/8  pass_to_pass broken 0/2434  reward 0.0000

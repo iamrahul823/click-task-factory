@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_option_help_groups.py::test_help_groups_basic",
+ "tests/test_feature_option_help_groups.py::test_help_groups_empty_string",
+ "tests/test_feature_option_help_groups.py::test_help_groups_only_custom",
+ "tests/test_feature_option_help_groups.py::test_help_groups_order",
+ "tests/test_feature_option_help_groups.py::test_help_option_group",
+ "tests/test_feature_option_help_groups.py::test_to_info_dict",
+ "tests/test_feature_option_help_groups.py::test_version_option_group"
+]

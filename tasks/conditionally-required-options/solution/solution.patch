@@ -1,0 +1,48 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1374,6 +1374,21 @@
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
++        if not ctx.resilient_parsing:
++            for param in self.get_params(ctx):
++                if isinstance(param, Option) and param.required_if is not None:
++                    val = ctx.params.get(param.name, UNSET)
++                    is_missing = param.value_is_missing(val)
++                    if not is_missing and param.is_flag and param.is_bool_flag and val is False:
++                        source = ctx.get_parameter_source(param.name)
++                        if source == ParameterSource.DEFAULT and not param._default_explicit:
++                            is_missing = True
++
++                    if is_missing:
++                        req_source = ctx.get_parameter_source(param.required_if)
++                        if req_source is not None and req_source < ParameterSource.DEFAULT_MAP:
++                            raise MissingParameter(ctx=ctx, param=param)
++
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+         # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.
+@@ -2979,6 +2994,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    required_if: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3015,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        required_if: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3070,7 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.required_if = required_if
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)

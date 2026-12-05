@@ -1,0 +1,14 @@
+{
+ "attempt": 0,
+ "model": "gemini-3.1-pro-preview",
+ "problems": [
+  "existing test broken by the patch: tests/test_info_dict.py::test_command[Command]  ",
+  "existing test broken by the patch: tests/test_info_dict.py::test_command[Group]  E       AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...} | E | E         Omitting 7 identical items, use -vv to show | E         Differing items: | E         {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]} != {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]} | E         {'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}} != {'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}}",
+  "existing test broken by the patch: tests/test_info_dict.py::test_command[Nested Group]  E       AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...} | E | E         Omitting 7 identical items, use -vv to show | E         Differing items: | E         {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]} != {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]} | E         {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidde...ated': False, 'epilog': None, ...}, 'test': {'deprecated': False, 'epilog': None, 'help",
+  "existing test broken by the patch: tests/test_info_dict.py::test_context  E       AssertionError: assert {'allow_extra...se, ...}, ...} == {'allow_extra...se, ...}, ...} | E | E         Omitting 5 identical items, use -vv to show | E         Differing items: | E         {'command': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}} != {'command': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}} | E         Use -v to get more diff",
+  "existing test broken by the patch: tests/test_info_dict.py::test_parameter[Flag Option]  ",
+  "existing test broken by the patch: tests/test_info_dict.py::test_parameter[Option]  "
+ ],
+ "f2p": 7,
+ "mutation": null
+}

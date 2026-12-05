@@ -1,0 +1,15 @@
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+....................                                                     [100%]
+2443 passed, 24 skipped, 31000 deselected, 1 xfailed in 12.50s
+PASS tests/test_feature_alias_command_group.py::test_alias_group_alias_help_shows_actual_name
+PASS tests/test_feature_alias_command_group.py::test_alias_group_direct_instantiation
+PASS tests/test_feature_alias_command_group.py::test_alias_group_help_output_clean
+PASS tests/test_feature_alias_command_group.py::test_alias_group_invalid_alias_target
+PASS tests/test_feature_alias_command_group.py::test_alias_group_invoke_actual_name
+PASS tests/test_feature_alias_command_group.py::test_alias_group_invoke_alias
+PASS tests/test_feature_alias_command_group.py::test_alias_group_multiple_aliases
+PASS tests/test_feature_alias_command_group.py::test_alias_group_no_aliases
+PASS tests/test_feature_alias_command_group.py::test_alias_group_non_existent_command
+fail_to_pass 9/9  pass_to_pass broken 0/2434  reward 1.0000

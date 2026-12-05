@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_command_examples_help.py::test_command_empty_examples_list",
+ "tests/test_feature_command_examples_help.py::test_command_examples",
+ "tests/test_feature_command_examples_help.py::test_command_examples_attribute",
+ "tests/test_feature_command_examples_help.py::test_command_examples_tuple",
+ "tests/test_feature_command_examples_help.py::test_command_examples_with_epilog",
+ "tests/test_feature_command_examples_help.py::test_command_no_examples",
+ "tests/test_feature_command_examples_help.py::test_group_examples"
+]

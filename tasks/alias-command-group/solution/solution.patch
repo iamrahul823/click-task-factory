@@ -1,0 +1,69 @@
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -7,6 +7,7 @@
+ 
+ from __future__ import annotations
+ 
++from .core import AliasGroup as AliasGroup
+ from .core import Argument as Argument
+ from .core import Command as Command
+ from .core import CommandCollection as CommandCollection
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2138,6 +2138,56 @@
+     """
+ 
+ 
++class AliasGroup(Group):
++    """A group that allows invoking commands by aliases.
++
++    :param name: The name of the group command.
++    :param commands: Map names to :class:`Command` objects.
++    :param aliases: A dictionary mapping alias names to actual command names.
++    :param kwargs: Other arguments passed to :class:`Group`.
++
++    .. versionadded:: 8.5.1
++    """
++
++    aliases: cabc.Mapping[str, str]
++
++    def __init__(
++        self,
++        name: str | None = None,
++        commands: cabc.MutableMapping[str, Command]
++        | cabc.Sequence[Command]
++        | None = None,
++        invoke_without_command: bool = False,
++        no_args_is_help: bool | None = None,
++        subcommand_metavar: str | None = None,
++        chain: bool = False,
++        result_callback: t.Callable[..., t.Any] | None = None,
++        **kwargs: t.Any,
++    ) -> None:
++        aliases = kwargs.pop("aliases", None)
++        super().__init__(
++            name,
++            commands,
++            invoke_without_command,
++            no_args_is_help,
++            subcommand_metavar,
++            chain,
++            result_callback,
++            **kwargs,
++        )
++        self.aliases = aliases or {}
++
++    def get_command(self, ctx: Context, cmd_name: str) -> Command | None:
++        cmd_name = self.aliases.get(cmd_name, cmd_name)
++        return super().get_command(ctx, cmd_name)
++
++    def resolve_command(
++        self, ctx: Context, args: list[str]
++    ) -> tuple[str | None, Command | None, list[str]]:
++        _, cmd, rest = super().resolve_command(ctx, args)
++        return cmd.name if cmd else None, cmd, rest
++
++
+ class CommandCollection(Group):
+     """A :class:`Group` that looks up subcommands on other groups. If a command
+     is not found on this group, each registered source is checked in order.

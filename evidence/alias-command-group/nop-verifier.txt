@@ -1,0 +1,15 @@
+FAILED tests/test_feature_alias_command_group.py::test_alias_group_non_existent_command
+FAILED tests/test_feature_alias_command_group.py::test_alias_group_multiple_aliases
+FAILED tests/test_feature_alias_command_group.py::test_alias_group_no_aliases
+FAILED tests/test_feature_alias_command_group.py::test_alias_group_direct_instantiation
+9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 12.77s
+FAIL tests/test_feature_alias_command_group.py::test_alias_group_alias_help_shows_actual_name
+FAIL tests/test_feature_alias_command_group.py::test_alias_group_direct_instantiation
+FAIL tests/test_feature_alias_command_group.py::test_alias_group_help_output_clean
+FAIL tests/test_feature_alias_command_group.py::test_alias_group_invalid_alias_target
+FAIL tests/test_feature_alias_command_group.py::test_alias_group_invoke_actual_name
+FAIL tests/test_feature_alias_command_group.py::test_alias_group_invoke_alias
+FAIL tests/test_feature_alias_command_group.py::test_alias_group_multiple_aliases
+FAIL tests/test_feature_alias_command_group.py::test_alias_group_no_aliases
+FAIL tests/test_feature_alias_command_group.py::test_alias_group_non_existent_command
+fail_to_pass 0/9  pass_to_pass broken 0/2434  reward 0.0000

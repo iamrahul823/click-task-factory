@@ -1,0 +1,100 @@
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -61,6 +61,7 @@
+ from .types import FloatRange as FloatRange
+ from .types import INT as INT
+ from .types import IntRange as IntRange
++from .types import IPAddress as IPAddress
+ from .types import ParamType as ParamType
+ from .types import Path as Path
+ from .types import STRING as STRING
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -20,6 +20,8 @@
+ from .utils import format_filename
+ 
+ if t.TYPE_CHECKING:
++    import ipaddress
++
+     import typing_extensions as te
+ 
+     from .core import Context
+@@ -1430,6 +1432,78 @@
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()
+ 
+ 
++class IPAddressInfoDict(ParamTypeInfoDict):
++    v4: bool
++    v6: bool
++
++
++class IPAddress(ParamType["ipaddress.IPv4Address | ipaddress.IPv6Address"]):
++    """The IPAddress type converts strings into `ipaddress.IPv4Address` or
++    `ipaddress.IPv6Address` objects.
++
++    :param v4: Allow IPv4 addresses. Defaults to True.
++    :param v6: Allow IPv6 addresses. Defaults to True.
++    """
++
++    name = "ip address"
++
++    v4: bool
++    v6: bool
++
++    def __init__(self, v4: bool = True, v6: bool = True) -> None:
++        if not v4 and not v6:
++            raise TypeError("At least one of v4 or v6 must be enabled.")
++        self.v4 = v4
++        self.v6 = v6
++
++    def to_info_dict(self) -> IPAddressInfoDict:
++        return {
++            "v4": self.v4,
++            "v6": self.v6,
++            **super().to_info_dict(),
++        }
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> "ipaddress.IPv4Address | ipaddress.IPv6Address":
++        import ipaddress
++
++        if isinstance(value, (ipaddress.IPv4Address, ipaddress.IPv6Address)):
++            parsed = value
++        else:
++            try:
++                parsed = ipaddress.ip_address(value)
++            except ValueError:
++                self.fail(
++                    _("{value!r} is not a valid IP address.").format(value=value),
++                    param,
++                    ctx,
++                )
++
++        is_v4 = isinstance(parsed, ipaddress.IPv4Address)
++        if is_v4 and not self.v4:
++            self.fail(
++                _("{value!r} is an IPv4 address, but only IPv6 is allowed.").format(
++                    value=value
++                ),
++                param,
++                ctx,
++            )
++        if not is_v4 and not self.v6:
++            self.fail(
++                _("{value!r} is an IPv6 address, but only IPv4 is allowed.").format(
++                    value=value
++                ),
++                param,
++                ctx,
++            )
++
++        return parsed
++
++    def __repr__(self) -> str:
++        return f"IPAddress(v4={self.v4}, v6={self.v6})"
++
++
+ class OptionHelpExtra(t.TypedDict, total=False):
+     envvars: tuple[str, ...]
+     default: str

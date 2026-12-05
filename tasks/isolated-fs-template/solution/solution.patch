@@ -1,0 +1,42 @@
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -739,7 +739,9 @@
+ 
+     @contextlib.contextmanager
+     def isolated_filesystem(
+-        self, temp_dir: str | os.PathLike[str] | None = None
++        self,
++        temp_dir: str | os.PathLike[str] | None = None,
++        template_dir: str | os.PathLike[str] | None = None,
+     ) -> cabc.Generator[str]:
+         """A context manager that creates a temporary directory and
+         changes the current working directory to it. This isolates tests
+@@ -759,11 +761,16 @@
+         :param temp_dir: Create the temporary directory under this
+             directory. If given, the created directory is not removed
+             when exiting.
++        :param template_dir: Directory whose contents should be copied
++            into the isolated filesystem.
+ 
+         .. deprecated:: 8.5.0
+             Will be removed in Click 9.0. Use
+             :class:`tempfile.TemporaryDirectory` or pytest's
+             ``tmp_path`` fixture with absolute paths instead.
++
++        .. versionadded:: 8.2
++            Added the ``template_dir`` parameter.
+ 
+         .. versionchanged:: 8.0
+             Added the ``temp_dir`` parameter.
+@@ -783,6 +790,11 @@
+         os.chdir(dt)
+ 
+         try:
++            if template_dir is not None:
++                import shutil
++
++                shutil.copytree(template_dir, dt, dirs_exist_ok=True)
++
+             yield dt
+         finally:
+             os.chdir(cwd)

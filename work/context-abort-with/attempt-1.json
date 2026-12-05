@@ -1,0 +1,14 @@
+{
+ "attempt": 1,
+ "model": "gemini-3.1-pro-preview",
+ "problems": [],
+ "f2p": 6,
+ "mutation": {
+  "total": 2,
+  "killed": 1,
+  "kill_rate": 0.5,
+  "survivors": [
+   "src/click/core.py:825: message and an exit code.  ->  message or an exit code."
+  ]
+ }
+}

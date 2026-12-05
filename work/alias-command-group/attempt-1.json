@@ -1,0 +1,15 @@
+{
+ "attempt": 1,
+ "model": "gemini-3.1-pro-preview",
+ "problems": [],
+ "f2p": 9,
+ "mutation": {
+  "total": 5,
+  "killed": 3,
+  "kill_rate": 0.6,
+  "survivors": [
+   "src/click/core.py:2160: invoke_without_command: bool = False,  ->  invoke_without_command: bool = True,",
+   "src/click/core.py:2163: chain: bool = False,  ->  chain: bool = True,"
+  ]
+ }
+}

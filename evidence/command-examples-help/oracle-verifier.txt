@@ -1,0 +1,13 @@
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+..................                                                       [100%]
+2441 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.99s
+PASS tests/test_feature_command_examples_help.py::test_command_empty_examples_list
+PASS tests/test_feature_command_examples_help.py::test_command_examples
+PASS tests/test_feature_command_examples_help.py::test_command_examples_attribute
+PASS tests/test_feature_command_examples_help.py::test_command_examples_tuple
+PASS tests/test_feature_command_examples_help.py::test_command_examples_with_epilog
+PASS tests/test_feature_command_examples_help.py::test_command_no_examples
+PASS tests/test_feature_command_examples_help.py::test_group_examples
+fail_to_pass 7/7  pass_to_pass broken 0/2434  reward 1.0000

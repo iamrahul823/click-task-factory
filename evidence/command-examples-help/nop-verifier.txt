@@ -1,0 +1,13 @@
+FAILED tests/test_feature_command_examples_help.py::test_command_empty_examples_list
+FAILED tests/test_feature_command_examples_help.py::test_command_examples_with_epilog
+FAILED tests/test_feature_command_examples_help.py::test_command_examples_attribute
+FAILED tests/test_feature_command_examples_help.py::test_command_examples_tuple
+7 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.64s
+FAIL tests/test_feature_command_examples_help.py::test_command_empty_examples_list
+FAIL tests/test_feature_command_examples_help.py::test_command_examples
+FAIL tests/test_feature_command_examples_help.py::test_command_examples_attribute
+FAIL tests/test_feature_command_examples_help.py::test_command_examples_tuple
+FAIL tests/test_feature_command_examples_help.py::test_command_examples_with_epilog
+FAIL tests/test_feature_command_examples_help.py::test_command_no_examples
+FAIL tests/test_feature_command_examples_help.py::test_group_examples
+fail_to_pass 0/7  pass_to_pass broken 0/2434  reward 0.0000

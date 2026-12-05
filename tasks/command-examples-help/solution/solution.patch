@@ -1,0 +1,65 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1032,6 +1032,7 @@
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    examples: cabc.Sequence[str] | None
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1048,7 @@
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        examples: cabc.Sequence[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1078,7 @@
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.examples = [] if examples is None else examples
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1268,12 +1271,14 @@
+         -   :meth:`format_arguments`
+         -   :meth:`format_options`
+         -   :meth:`format_epilog`
++        -   :meth:`format_examples`
+         """
+         self.format_usage(ctx, formatter)
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
+         self.format_epilog(ctx, formatter)
++        self.format_examples(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the help text to the formatter if it exists."""
+@@ -1326,6 +1331,13 @@
+ 
+             with formatter.indentation():
+                 formatter.write_text(epilog)
++
++    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes the examples into the formatter if they exist."""
++        if self.examples:
++            with formatter.section(_("Examples")):
++                for example in self.examples:
++                    formatter.write_text(example)
+ 
+     def make_context(
+         self,
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -190,6 +190,7 @@
+     :param name: The name of the command. Defaults to modifying the function's
+         name as described above.
+     :param cls: The command class to create. Defaults to :class:`Command`.
++    :param examples: A list of example command strings to show in the help output.
+ 
+     .. versionchanged:: 8.2
+         The suffixes ``_command``, ``_cmd``, ``_group``, and ``_grp`` are

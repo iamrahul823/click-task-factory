@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_context_abort_with.py::test_abort_with_closes_context",
+ "tests/test_feature_context_abort_with.py::test_abort_with_custom_code",
+ "tests/test_feature_context_abort_with.py::test_abort_with_default_code",
+ "tests/test_feature_context_abort_with.py::test_abort_with_raises_exit",
+ "tests/test_feature_context_abort_with.py::test_abort_with_stderr",
+ "tests/test_feature_context_abort_with.py::test_abort_with_zero_code"
+]

@@ -1,0 +1,10 @@
+[
+ "tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_missing",
+ "tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_provided",
+ "tests/test_feature_conditionally_required_options.py::test_required_if_envvar",
+ "tests/test_feature_conditionally_required_options.py::test_required_if_missing",
+ "tests/test_feature_conditionally_required_options.py::test_required_if_not_triggered",
+ "tests/test_feature_conditionally_required_options.py::test_required_if_provided",
+ "tests/test_feature_conditionally_required_options.py::test_required_if_target_has_default",
+ "tests/test_feature_conditionally_required_options.py::test_required_if_trigger_has_default"
+]

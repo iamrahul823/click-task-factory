@@ -1,0 +1,11 @@
+[
+ "tests/test_feature_alias_command_group.py::test_alias_group_alias_help_shows_actual_name",
+ "tests/test_feature_alias_command_group.py::test_alias_group_direct_instantiation",
+ "tests/test_feature_alias_command_group.py::test_alias_group_help_output_clean",
+ "tests/test_feature_alias_command_group.py::test_alias_group_invalid_alias_target",
+ "tests/test_feature_alias_command_group.py::test_alias_group_invoke_actual_name",
+ "tests/test_feature_alias_command_group.py::test_alias_group_invoke_alias",
+ "tests/test_feature_alias_command_group.py::test_alias_group_multiple_aliases",
+ "tests/test_feature_alias_command_group.py::test_alias_group_no_aliases",
+ "tests/test_feature_alias_command_group.py::test_alias_group_non_existent_command"
+]

@@ -1,0 +1,19 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -820,6 +820,16 @@
+         """Aborts the script."""
+         raise Abort()
+ 
++    def abort_with(self, message: str, code: int = 1) -> t.NoReturn:
++        """Aborts the execution of the program with a specific error
++        message and an exit code.
++
++        :param message: the error message to abort with.
++        :param code: the exit code to exit with.
++        """
++        echo(message, err=True)
++        self.exit(code)
++
+     def exit(self, code: int = 0) -> t.NoReturn:
+         """Exits the application with a given exit code.
+ 

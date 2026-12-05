@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_isolated_fs_template.py::test_no_template_dir_is_empty",
+ "tests/test_feature_isolated_fs_template.py::test_template_dir_as_string",
+ "tests/test_feature_isolated_fs_template.py::test_template_dir_copies_directories",
+ "tests/test_feature_isolated_fs_template.py::test_template_dir_copies_files",
+ "tests/test_feature_isolated_fs_template.py::test_template_dir_does_not_exist",
+ "tests/test_feature_isolated_fs_template.py::test_template_dir_is_a_file",
+ "tests/test_feature_isolated_fs_template.py::test_template_dir_with_temp_dir"
+]

@@ -1,0 +1,13 @@
+FAILED tests/test_feature_option_help_groups.py::test_help_option_group - Typ...
+FAILED tests/test_feature_option_help_groups.py::test_version_option_group - ...
+FAILED tests/test_feature_option_help_groups.py::test_to_info_dict - TypeErro...
+FAILED tests/test_feature_option_help_groups.py::test_help_groups_empty_string
+7 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.67s
+FAIL tests/test_feature_option_help_groups.py::test_help_groups_basic
+FAIL tests/test_feature_option_help_groups.py::test_help_groups_empty_string
+FAIL tests/test_feature_option_help_groups.py::test_help_groups_only_custom
+FAIL tests/test_feature_option_help_groups.py::test_help_groups_order
+FAIL tests/test_feature_option_help_groups.py::test_help_option_group
+FAIL tests/test_feature_option_help_groups.py::test_to_info_dict
+FAIL tests/test_feature_option_help_groups.py::test_version_option_group
+fail_to_pass 0/7  pass_to_pass broken 0/2434  reward 0.0000

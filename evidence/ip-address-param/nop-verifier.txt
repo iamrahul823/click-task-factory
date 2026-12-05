@@ -1,0 +1,15 @@
+FAILED tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed
+FAILED tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed_rejected
+FAILED tests/test_feature_ip_address_param.py::test_ipaddress_repr - Attribut...
+FAILED tests/test_feature_ip_address_param.py::test_ipaddress_to_info_dict - ...
+9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 12.81s
+FAIL tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed
+FAIL tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed_rejected
+FAIL tests/test_feature_ip_address_param.py::test_ipaddress_default
+FAIL tests/test_feature_ip_address_param.py::test_ipaddress_invalid
+FAIL tests/test_feature_ip_address_param.py::test_ipaddress_none_allowed
+FAIL tests/test_feature_ip_address_param.py::test_ipaddress_repr
+FAIL tests/test_feature_ip_address_param.py::test_ipaddress_to_info_dict
+FAIL tests/test_feature_ip_address_param.py::test_ipaddress_v4_only
+FAIL tests/test_feature_ip_address_param.py::test_ipaddress_v6_only
+fail_to_pass 0/9  pass_to_pass broken 0/2434  reward 0.0000

@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git less \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+# pallets/click at the recorded base commit (tag {tag})
+RUN git init -q . && git remote add origin https://github.com/pallets/click.git \
+    && git fetch -q --depth 1 origin {commit} && git checkout -q FETCH_HEAD \
+    && git config user.email task@factory.local && git config user.name task-factory
+RUN pip install --no-cache-dir -e . pytest==9.0.2 iniconfig==2.3.0 packaging==26.0 \
+    pluggy==1.6.0 pygments==2.20.0

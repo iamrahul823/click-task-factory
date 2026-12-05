@@ -1,0 +1,9 @@
+{
+ "attempt": 0,
+ "model": "gemini-3.1-pro-preview",
+ "problems": [
+  "invalid output: EditError: src/click/core.py: search text matches 0 times, must match exactly once:\n        show_default: bool | str | None\n        show_choices: bool\n        show_envvar: bool\n\n        def __init__("
+ ],
+ "f2p": 0,
+ "mutation": null
+}

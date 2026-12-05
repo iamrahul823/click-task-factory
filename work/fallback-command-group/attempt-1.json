@@ -1,0 +1,14 @@
+{
+ "attempt": 1,
+ "model": "gemini-3.1-pro-preview",
+ "problems": [],
+ "f2p": 8,
+ "mutation": {
+  "total": 8,
+  "killed": 7,
+  "kill_rate": 0.875,
+  "survivors": [
+   "src/click/core.py:2138: the group routes the execution to the fallback command and passes the  ->  the group routes the execution to the fallback command or passes the"
+  ]
+ }
+}

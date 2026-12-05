@@ -1,0 +1,50 @@
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -61,6 +61,7 @@
+ from .types import FloatRange as FloatRange
+ from .types import INT as INT
+ from .types import IntRange as IntRange
++from .types import JSON as JSON
+ from .types import ParamType as ParamType
+ from .types import Path as Path
+ from .types import STRING as STRING
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -905,6 +905,37 @@
+ 
+     def __repr__(self) -> str:
+         return "UUID"
++
++
++class JSONInfoDict(ParamTypeInfoDict):
++    pass
++
++
++class JSON(ParamType[t.Any]):
++    name = "json"
++
++    def to_info_dict(self) -> JSONInfoDict:
++        return t.cast(JSONInfoDict, super().to_info_dict())
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> t.Any:
++        import json
++
++        if not isinstance(value, (str, bytes, bytearray)):
++            return value
++
++        try:
++            return json.loads(value)
++        except json.JSONDecodeError:
++            self.fail(
++                _("{value!r} is not a valid JSON string.").format(value=value),
++                param,
++                ctx,
++            )
++
++    def __repr__(self) -> str:
++        return "JSON"
+ 
+ 
+ class FileInfoDict(ParamTypeInfoDict):

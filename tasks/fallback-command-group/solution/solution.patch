@@ -1,0 +1,91 @@
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -11,6 +11,7 @@
+ from .core import Command as Command
+ from .core import CommandCollection as CommandCollection
+ from .core import Context as Context
++from .core import FallbackGroup as FallbackGroup
+ from .core import Group as Group
+ from .core import Option as Option
+ from .core import Parameter as Parameter
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2131,6 +2131,78 @@
+         return results
+ 
+ 
++class FallbackGroup(Group):
++    """A group with a fallback command.
++
++    If a user invokes an unknown command, instead of raising a `UsageError`,
++    the group routes the execution to the fallback command and passes the
++    unknown command name as the first argument.
++
++    :param name: The name of the group command.
++    :param commands: Map names to :class:`Command` objects.
++    :param fallback_command: The name of the command to execute if the
++        provided command name is not found.
++    :param kwargs: Other arguments passed to :class:`Group`.
++    """
++
++    def __init__(
++        self,
++        name: str | None = None,
++        commands: cabc.MutableMapping[str, Command]
++        | cabc.Sequence[Command]
++        | None = None,
++        invoke_without_command: bool = False,
++        no_args_is_help: bool | None = None,
++        subcommand_metavar: str | None = None,
++        chain: bool = False,
++        result_callback: t.Callable[..., t.Any] | None = None,
++        fallback_command: str | None = None,
++        **kwargs: t.Any,
++    ) -> None:
++        super().__init__(
++            name=name,
++            commands=commands,
++            invoke_without_command=invoke_without_command,
++            no_args_is_help=no_args_is_help,
++            subcommand_metavar=subcommand_metavar,
++            chain=chain,
++            result_callback=result_callback,
++            **kwargs,
++        )
++        self.fallback_command = fallback_command
++
++    def resolve_command(
++        self, ctx: Context, args: list[str]
++    ) -> tuple[str | None, Command | None, list[str]]:
++        cmd_name = make_str(args[0])
++
++        # Get the command
++        cmd = self.get_command(ctx, cmd_name)
++
++        # If we can't find the command but there is a normalization
++        # function available, we try with that one.
++        if cmd is None and ctx.token_normalize_func is not None:
++            cmd_name = ctx.token_normalize_func(cmd_name)
++            cmd = self.get_command(ctx, cmd_name)
++
++        if cmd is None and self.fallback_command is not None:
++            fallback_cmd = self.get_command(ctx, self.fallback_command)
++            if fallback_cmd is not None:
++                return self.fallback_command, fallback_cmd, args
++
++        # If we don't find the command we want to show an error message
++        # to the user that it was not provided.  However, there is
++        # something else we should do: if the first argument looks like
++        # an option we want to kick off parsing again for arguments to
++        # resolve things like --help which now should go to the main
++        # place.
++        if cmd is None and not ctx.resilient_parsing:
++            if _split_opt(cmd_name)[0]:
++                self.parse_args(ctx, args)
++            raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
++        return cmd_name if cmd else None, cmd, args[1:]
++
++
+ class _MultiCommand(Group, metaclass=_FakeSubclassCheck):
+     """
+     .. deprecated:: 8.2

@@ -1,0 +1,9 @@
+{
+ "attempt": 0,
+ "model": "gemini-3.1-pro-preview",
+ "problems": [
+  "feature test fails WITH the patch: tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed_rejected  E       click.exceptions.BadParameter: IPv6Address('2001:db8::1') is an IPv6 address, but only IPv4 is allowed. | E       AssertionError: Regex pattern did not match. | E         Expected regex: \"'2001:db8::1' is an IPv6 address, but only IPv4 is allowed.\" | E         Actual message: \"IPv6Address('2001:db8::1') is an IPv6 address, but only IPv4 is allowed.\""
+ ],
+ "f2p": 8,
+ "mutation": null
+}

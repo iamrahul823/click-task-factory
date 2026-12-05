@@ -1,0 +1,10 @@
+{
+ "attempt": 0,
+ "model": "gemini-3.1-pro-preview",
+ "problems": [
+  "feature test fails WITH the patch: tests/test_feature_fallback_command_group.py::test_fallback_group_missing_command  E       AssertionError: assert 'Missing command.' in 'Usage: cli [OPTIONS] COMMAND [ARGS]...\\n\\nOptions:\\n  --help  Show this message and exit.\\n\\nCommands:\\n  fallback\\n' | E        +  where 'Usage: cli [OPTIONS] COMMAND [ARGS]...\\n\\nOptions:\\n  --help  Show this message and exit.\\n\\nCommands:\\n  fallback\\n' = <Result SystemExit(2)>.output",
+  "feature test fails WITH the patch: tests/test_feature_fallback_command_group.py::test_fallback_group_unknown_option  E       assert 'No such option: --unknown' in \"Usage: cli [OPTIONS] COMMAND [ARGS]...\\nTry 'cli --help' for help.\\n\\nError: No such option '--unknown'.\\n\" | E        +  where \"Usage: cli [OPTIONS] COMMAND [ARGS]...\\nTry 'cli --help' for help.\\n\\nError: No such option '--unknown'.\\n\" = <Result SystemExit(2)>.output"
+ ],
+ "f2p": 6,
+ "mutation": null
+}

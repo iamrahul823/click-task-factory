@@ -1,0 +1,51 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1295,14 +1295,15 @@
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all the options into the formatter if they exist."""
+-        opts = []
++        opts_by_group: dict[str, list[tuple[str, str]]] = {}
+         for param in self.get_params(ctx):
+             rv = param.get_help_record(ctx)
+             if rv is not None and not isinstance(param, Argument):
+-                opts.append(rv)
+-
+-        if opts:
+-            with formatter.section(_("Options")):
++                help_group = getattr(param, "help_group", None) or _("Options")
++                opts_by_group.setdefault(help_group, []).append(rv)
++
++        for group_name, opts in opts_by_group.items():
++            with formatter.section(group_name):
+                 formatter.write_dl(opts)
+ 
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -2979,6 +2980,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    help_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,8 +3001,10 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        help_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        self.help_group = help_group
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3217,6 +3221,8 @@
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.help_group is not None:
++            info_dict["help_group"] = self.help_group
+         return info_dict
+ 
+     def get_default(

@@ -1,0 +1,12 @@
+{
+ "attempt": 0,
+ "model": "gemini-3.1-pro-preview",
+ "problems": [],
+ "f2p": 8,
+ "mutation": {
+  "total": 6,
+  "killed": 6,
+  "kill_rate": 1.0,
+  "survivors": []
+ }
+}

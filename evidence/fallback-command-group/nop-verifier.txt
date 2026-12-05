@@ -1,0 +1,14 @@
+FAILED tests/test_feature_fallback_command_group.py::test_fallback_group_invalid_fallback_command
+FAILED tests/test_feature_fallback_command_group.py::test_fallback_group_help_option
+FAILED tests/test_feature_fallback_command_group.py::test_fallback_group_unknown_option
+FAILED tests/test_feature_fallback_command_group.py::test_fallback_group_missing_command
+8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 13.45s
+FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_help_option
+FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_invalid_fallback_command
+FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_known_command
+FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_missing_command
+FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_no_fallback_command
+FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_unknown_command
+FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_unknown_command_with_args
+FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_unknown_option
+fail_to_pass 0/8  pass_to_pass broken 0/2434  reward 0.0000

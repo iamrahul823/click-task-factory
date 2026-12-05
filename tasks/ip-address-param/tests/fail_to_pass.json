@@ -1,0 +1,11 @@
+[
+ "tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed",
+ "tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed_rejected",
+ "tests/test_feature_ip_address_param.py::test_ipaddress_default",
+ "tests/test_feature_ip_address_param.py::test_ipaddress_invalid",
+ "tests/test_feature_ip_address_param.py::test_ipaddress_none_allowed",
+ "tests/test_feature_ip_address_param.py::test_ipaddress_repr",
+ "tests/test_feature_ip_address_param.py::test_ipaddress_to_info_dict",
+ "tests/test_feature_ip_address_param.py::test_ipaddress_v4_only",
+ "tests/test_feature_ip_address_param.py::test_ipaddress_v6_only"
+]

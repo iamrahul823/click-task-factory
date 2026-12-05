@@ -1,0 +1,14 @@
+{
+ "attempt": 2,
+ "model": "gemini-3.1-pro-preview",
+ "problems": [],
+ "f2p": 8,
+ "mutation": {
+  "total": 8,
+  "killed": 7,
+  "kill_rate": 0.875,
+  "survivors": [
+   "src/click/core.py:1382: if not is_missing and param.is_flag and param.is_bool_flag and val is False:  ->  if not is_missing or param.is_flag and param.is_bool_flag and val is False:"
+  ]
+ }
+}

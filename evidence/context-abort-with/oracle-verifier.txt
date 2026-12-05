@@ -1,0 +1,12 @@
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.................                                                        [100%]
+2440 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.32s
+PASS tests/test_feature_context_abort_with.py::test_abort_with_closes_context
+PASS tests/test_feature_context_abort_with.py::test_abort_with_custom_code
+PASS tests/test_feature_context_abort_with.py::test_abort_with_default_code
+PASS tests/test_feature_context_abort_with.py::test_abort_with_raises_exit
+PASS tests/test_feature_context_abort_with.py::test_abort_with_stderr
+PASS tests/test_feature_context_abort_with.py::test_abort_with_zero_code
+fail_to_pass 6/6  pass_to_pass broken 0/2434  reward 1.0000

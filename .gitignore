@@ -1,0 +1,5 @@
+.env
+__pycache__/
+work/*/harbor/
+work/agent-eval/
+jobs/

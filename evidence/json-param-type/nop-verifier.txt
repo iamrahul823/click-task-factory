@@ -1,0 +1,14 @@
+FAILED tests/test_feature_json_param_type.py::test_json_name_and_repr - Attri...
+FAILED tests/test_feature_json_param_type.py::test_json_to_info_dict - Attrib...
+FAILED tests/test_feature_json_param_type.py::test_json_bytes_input - Attribu...
+FAILED tests/test_feature_json_param_type.py::test_json_argument - AttributeE...
+8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 15.41s
+FAIL tests/test_feature_json_param_type.py::test_json_argument
+FAIL tests/test_feature_json_param_type.py::test_json_bytes_input
+FAIL tests/test_feature_json_param_type.py::test_json_default_value_dict
+FAIL tests/test_feature_json_param_type.py::test_json_invalid_string
+FAIL tests/test_feature_json_param_type.py::test_json_name_and_repr
+FAIL tests/test_feature_json_param_type.py::test_json_to_info_dict
+FAIL tests/test_feature_json_param_type.py::test_json_valid_dict
+FAIL tests/test_feature_json_param_type.py::test_json_valid_list
+fail_to_pass 0/8  pass_to_pass broken 0/2434  reward 0.0000

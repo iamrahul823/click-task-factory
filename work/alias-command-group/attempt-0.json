@@ -1,0 +1,9 @@
+{
+ "attempt": 0,
+ "model": "gemini-3.1-pro-preview",
+ "problems": [
+  "feature test fails WITH the patch: tests/test_feature_alias_command_group.py::test_alias_group_help_output_clean  E       AssertionError: assert 'co' not in 'Usage: cli ...t command.\\n' | E | E         'co' is contained here: | E            Checkout command. | E         ?           ++"
+ ],
+ "f2p": 8,
+ "mutation": null
+}

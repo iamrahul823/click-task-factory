@@ -1,0 +1,15 @@
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+....................                                                     [100%]
+2443 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.95s
+PASS tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed
+PASS tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed_rejected
+PASS tests/test_feature_ip_address_param.py::test_ipaddress_default
+PASS tests/test_feature_ip_address_param.py::test_ipaddress_invalid
+PASS tests/test_feature_ip_address_param.py::test_ipaddress_none_allowed
+PASS tests/test_feature_ip_address_param.py::test_ipaddress_repr
+PASS tests/test_feature_ip_address_param.py::test_ipaddress_to_info_dict
+PASS tests/test_feature_ip_address_param.py::test_ipaddress_v4_only
+PASS tests/test_feature_ip_address_param.py::test_ipaddress_v6_only
+fail_to_pass 9/9  pass_to_pass broken 0/2434  reward 1.0000
