@@ -18,3 +18,5 @@ def cli(ctx):
 ```
 Expected output on stderr: `Something went wrong!\n`
 Expected exit code: `2`
+
+Existing tests under `tests/` are part of the grader. The original test files are restored before grading, and every existing test must still pass.

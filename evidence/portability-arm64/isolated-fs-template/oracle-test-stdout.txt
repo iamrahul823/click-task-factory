@@ -1,0 +1,13 @@
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+..................                                                       [100%]
+2441 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.25s
+PASS tests/test_feature_isolated_fs_template.py::test_no_template_dir_is_empty
+PASS tests/test_feature_isolated_fs_template.py::test_template_dir_as_string
+PASS tests/test_feature_isolated_fs_template.py::test_template_dir_copies_directories
+PASS tests/test_feature_isolated_fs_template.py::test_template_dir_copies_files
+PASS tests/test_feature_isolated_fs_template.py::test_template_dir_does_not_exist
+PASS tests/test_feature_isolated_fs_template.py::test_template_dir_is_a_file
+PASS tests/test_feature_isolated_fs_template.py::test_template_dir_with_temp_dir
+fail_to_pass 7/7  pass_to_pass broken 0/2434  reward 1.0000

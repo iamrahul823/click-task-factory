@@ -10,5 +10,12 @@
   "survivors": [
    "src/click/core.py:1389: if isinstance(param, Option) and param.mutually_exclusive_with:  ->  if isinstance(param, Option) or param.mutually_exclusive_with:"
   ]
+ },
+ "distract": {
+  "total": 0,
+  "killed": 0,
+  "kill_rate": null,
+  "survivors": [],
+  "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/mutually-exclusive-options/distractors-1.json"
  }
 }

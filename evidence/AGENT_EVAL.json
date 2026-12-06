@@ -1,5 +1,5 @@
 {
- "summary": "terminus-2 + gemini-3.8-flash solved 5/5 tasks (reward 1.0), 0 regressions",
+ "summary": "Real agents (Harbor terminus-2) on 6 of 11 tasks: gemini-3.8-flash solved 5/5 single runs (easy); claude-sonnet-4-6 solved 0/5 of layered-command-chain (fair-hard, see evidence/FAILURES.md)",
  "tasks": {
   "alias-command-group": {
    "reward": 1.0,
@@ -50,6 +50,21 @@
    "finished": "2026-12-05T15:10:01.362418Z",
    "prompt_tokens": 2466070,
    "completion_tokens": 30411
+  },
+  "layered-command-chain": {
+   "agent": "terminus-2",
+   "model": "anthropic/claude-sonnet-4-6",
+   "k": 5,
+   "rewards": [
+    0.9,
+    0.9,
+    0.9,
+    0.0,
+    0.9
+   ],
+   "solved": 0,
+   "difficulty": "hard",
+   "failures": "every attempt misses the stated result_callback rule (evidence/FAILURES.md)"
   }
  }
 }

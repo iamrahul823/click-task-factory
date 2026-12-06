@@ -1,0 +1,22 @@
+FAILED tests/test_info_dict.py::test_command[Command] - AssertionError: asser...
+FAILED tests/test_info_dict.py::test_command[Group] - AssertionError: assert ...
+FAILED tests/test_info_dict.py::test_command[Nested Group] - AssertionError: ...
+FAILED tests/test_info_dict.py::test_context - AssertionError: assert {'allow...
+6 failed, 2438 passed, 24 skipped, 31000 deselected, 1 xfailed in 2.17s
+REGRESSION tests/test_info_dict.py::test_command[Command]
+REGRESSION tests/test_info_dict.py::test_command[Group]
+REGRESSION tests/test_info_dict.py::test_command[Nested Group]
+REGRESSION tests/test_info_dict.py::test_context
+REGRESSION tests/test_info_dict.py::test_parameter[Flag Option]
+REGRESSION tests/test_info_dict.py::test_parameter[Option]
+PASS tests/test_feature_param_requires_constraint.py::test_requires_circular_both_supplied
+PASS tests/test_feature_param_requires_constraint.py::test_requires_circular_only_one_supplied
+PASS tests/test_feature_param_requires_constraint.py::test_requires_default_does_not_satisfy_constraint
+PASS tests/test_feature_param_requires_constraint.py::test_requires_exception_is_usage_error
+PASS tests/test_feature_param_requires_constraint.py::test_requires_fires_for_envvar_source
+PASS tests/test_feature_param_requires_constraint.py::test_requires_fires_when_dependency_missing
+PASS tests/test_feature_param_requires_constraint.py::test_requires_help_text_annotation
+PASS tests/test_feature_param_requires_constraint.py::test_requires_multiple_deps_all_missing
+PASS tests/test_feature_param_requires_constraint.py::test_requires_not_checked_when_option_absent
+PASS tests/test_feature_param_requires_constraint.py::test_requires_passes_when_all_deps_supplied
+fail_to_pass 10/10  pass_to_pass broken 6/2434  reward 0.0000

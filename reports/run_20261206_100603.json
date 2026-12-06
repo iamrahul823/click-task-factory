@@ -1,0 +1,430 @@
+{
+ "repo": "pallets/click",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "base_tag": "8.5.1",
+ "baseline_passing": 2434,
+ "proposals": [
+  {
+   "id": "ip-address-param",
+   "category": "A",
+   "title": "IP address parameter type",
+   "summary": "A new `click.IPAddress` parameter type that validates and converts input into `ipaddress.IPv4Address` or `ipaddress.IPv6Address` objects. It accepts `v4=True` and `v6=True` flags to restrict which IP versions are allowed, raising a `BadParameter` if the input is invalid or of the wrong version.",
+   "new_identifiers": [
+    "IPAddress",
+    "IPAddressInfoDict"
+   ],
+   "files": [
+    "src/click/types.py"
+   ],
+   "rejected": null
+  },
+  {
+   "id": "json-param-type",
+   "category": "A",
+   "title": "JSON parameter type",
+   "summary": "A new `click.JSON` parameter type that parses a JSON-formatted string into a Python object using the standard `json` module. It raises a `BadParameter` error if the string is not valid JSON, allowing commands to easily accept complex data structures.",
+   "new_identifiers": [
+    "JSON",
+    "JSONInfoDict"
+   ],
+   "files": [
+    "src/click/types.py"
+   ],
+   "rejected": null
+  },
+  {
+   "id": "alias-command-group",
+   "category": "B",
+   "title": "Command group with aliases",
+   "summary": "A new `click.AliasGroup` class that extends `click.Group` to support command aliases. It accepts an `aliases` dictionary mapping alias names to actual command names, allowing users to invoke a command using its alias while keeping the help output clean.",
+   "new_identifiers": [
+    "AliasGroup",
+    "aliases"
+   ],
+   "files": [
+    "src/click/core.py"
+   ],
+   "rejected": null
+  },
+  {
+   "id": "fallback-command-group",
+   "category": "B",
+   "title": "Command group with a fallback command",
+   "summary": "A new `click.FallbackGroup` class that extends `click.Group` and accepts a `fallback_command` name. If a user invokes an unknown command, instead of raising a `UsageError`, the group routes the execution to the fallback command and passes the unknown command name as the first argument.",
+   "new_identifiers": [
+    "FallbackGroup",
+    "fallback_command"
+   ],
+   "files": [
+    "src/click/core.py"
+   ],
+   "rejected": null
+  },
+  {
+   "id": "mutually-exclusive-options",
+   "category": "C",
+   "title": "Mutually exclusive options",
+   "summary": "Adds a `mutually_exclusive_with` parameter to `click.Option`. It accepts a list of other option names. During parsing, if the option and any of its mutually exclusive counterparts are both provided, a `UsageError` is raised.",
+   "new_identifiers": [
+    "mutually_exclusive_with"
+   ],
+   "files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+   ],
+   "rejected": null
+  },
+  {
+   "id": "conditionally-required-options",
+   "category": "C",
+   "title": "Conditionally required options",
+   "summary": "Adds a `required_if` parameter to `click.Option`, which takes the name of another parameter. If the specified other parameter is provided by the user, this option becomes required, raising a `UsageError` if it is missing.",
+   "new_identifiers": [
+    "required_if"
+   ],
+   "files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+   ],
+   "rejected": null
+  },
+  {
+   "id": "option-help-groups",
+   "category": "D",
+   "title": "Grouped options in help output",
+   "summary": "Adds a `help_group` parameter to `click.Option`. In the command's help output, options are grouped into separate sections based on their `help_group` string (e.g., 'Advanced Options'), rather than being listed in a single 'Options' list.",
+   "new_identifiers": [
+    "help_group"
+   ],
+   "files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+   ],
+   "rejected": null
+  },
+  {
+   "id": "command-examples-help",
+   "category": "D",
+   "title": "Command examples in help output",
+   "summary": "Adds an `examples` parameter to `click.Command`, accepting a list of example command strings. A new `format_examples` method formats these strings into an 'Examples:' section at the bottom of the help output.",
+   "new_identifiers": [
+    "examples",
+    "format_examples"
+   ],
+   "files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+   ],
+   "rejected": null
+  },
+  {
+   "id": "context-abort-with",
+   "category": "E",
+   "title": "Abort context with a custom message",
+   "summary": "Adds an `abort_with` method to `click.Context` that takes a message string and an optional exit code. It prints the message to standard error and raises a `click.exceptions.Exit` with the given exit code, simplifying error exits without needing to manually raise exceptions.",
+   "new_identifiers": [
+    "abort_with"
+   ],
+   "files": [
+    "src/click/core.py"
+   ],
+   "rejected": null
+  },
+  {
+   "id": "isolated-fs-template",
+   "category": "E",
+   "title": "Template directory for isolated filesystem",
+   "summary": "Adds a `template_dir` parameter to `click.testing.CliRunner.isolated_filesystem`. When provided, the isolated temporary directory is populated with the contents of the template directory before yielding, making it easier to set up test environments with existing files.",
+   "new_identifiers": [
+    "template_dir"
+   ],
+   "files": [
+    "src/click/testing.py"
+   ],
+   "rejected": null
+  }
+ ],
+ "tasks": [
+  {
+   "id": "ip-address-param",
+   "status": "built",
+   "attempts": 2,
+   "category": "A",
+   "f2p": 9,
+   "p2p": 2434,
+   "mutation": {
+    "total": 8,
+    "killed": 8,
+    "kill_rate": 1.0,
+    "survivors": []
+   },
+   "distract": {
+    "total": 0,
+    "killed": 0,
+    "kill_rate": null,
+    "survivors": [],
+    "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/ip-address-param/distractors-1.json"
+   },
+   "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true,
+    "seconds": 115
+   }
+  },
+  {
+   "id": "json-param-type",
+   "status": "built",
+   "attempts": 1,
+   "category": "A",
+   "f2p": 8,
+   "p2p": 2434,
+   "mutation": {
+    "total": 6,
+    "killed": 6,
+    "kill_rate": 1.0,
+    "survivors": []
+   },
+   "distract": {
+    "total": 0,
+    "killed": 0,
+    "kill_rate": null,
+    "survivors": [],
+    "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/json-param-type/distractors-0.json"
+   },
+   "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true,
+    "seconds": 106
+   }
+  },
+  {
+   "id": "alias-command-group",
+   "status": "built",
+   "attempts": 2,
+   "category": "B",
+   "f2p": 9,
+   "p2p": 2434,
+   "mutation": {
+    "total": 5,
+    "killed": 3,
+    "kill_rate": 0.6,
+    "survivors": [
+     "src/click/core.py:2160: invoke_without_command: bool = False,  ->  invoke_without_command: bool = True,",
+     "src/click/core.py:2163: chain: bool = False,  ->  chain: bool = True,"
+    ]
+   },
+   "distract": {
+    "total": 0,
+    "killed": 0,
+    "kill_rate": null,
+    "survivors": [],
+    "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/alias-command-group/distractors-1.json"
+   },
+   "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true,
+    "seconds": 116
+   }
+  },
+  {
+   "id": "fallback-command-group",
+   "status": "built",
+   "attempts": 2,
+   "category": "B",
+   "f2p": 8,
+   "p2p": 2434,
+   "mutation": {
+    "total": 8,
+    "killed": 7,
+    "kill_rate": 0.875,
+    "survivors": [
+     "src/click/core.py:2184: if cmd is None and ctx.token_normalize_func is not None:  ->  if cmd is not None and ctx.token_normalize_func is not None:"
+    ]
+   },
+   "distract": {
+    "total": 0,
+    "killed": 0,
+    "kill_rate": null,
+    "survivors": [],
+    "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/fallback-command-group/distractors-1.json"
+   },
+   "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true,
+    "seconds": 109
+   }
+  },
+  {
+   "id": "mutually-exclusive-options",
+   "status": "built",
+   "attempts": 2,
+   "category": "C",
+   "f2p": 7,
+   "p2p": 2434,
+   "mutation": {
+    "total": 8,
+    "killed": 7,
+    "kill_rate": 0.875,
+    "survivors": [
+     "src/click/core.py:1389: if isinstance(param, Option) and param.mutually_exclusive_with:  ->  if isinstance(param, Option) or param.mutually_exclusive_with:"
+    ]
+   },
+   "distract": {
+    "total": 0,
+    "killed": 0,
+    "kill_rate": null,
+    "survivors": [],
+    "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/mutually-exclusive-options/distractors-1.json"
+   },
+   "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true,
+    "seconds": 115
+   }
+  },
+  {
+   "id": "conditionally-required-options",
+   "status": "built",
+   "attempts": 3,
+   "category": "C",
+   "f2p": 8,
+   "p2p": 2434,
+   "mutation": {
+    "total": 8,
+    "killed": 7,
+    "kill_rate": 0.875,
+    "survivors": [
+     "src/click/core.py:1382: if not is_missing and param.is_flag and param.is_bool_flag and val is False:  ->  if not is_missing or param.is_flag and param.is_bool_flag and val is False:"
+    ]
+   },
+   "distract": {
+    "total": 0,
+    "killed": 0,
+    "kill_rate": null,
+    "survivors": [],
+    "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/conditionally-required-options/distractors-2.json"
+   },
+   "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true,
+    "seconds": 98
+   }
+  },
+  {
+   "id": "option-help-groups",
+   "status": "built",
+   "attempts": 3,
+   "category": "D",
+   "f2p": 7,
+   "p2p": 2434,
+   "mutation": {
+    "total": 3,
+    "killed": 3,
+    "kill_rate": 1.0,
+    "survivors": []
+   },
+   "distract": {
+    "total": 0,
+    "killed": 0,
+    "kill_rate": null,
+    "survivors": [],
+    "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/option-help-groups/distractors-2.json"
+   },
+   "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true,
+    "seconds": 92
+   }
+  },
+  {
+   "id": "command-examples-help",
+   "status": "built",
+   "attempts": 2,
+   "category": "D",
+   "f2p": 7,
+   "p2p": 2434,
+   "mutation": {
+    "total": 1,
+    "killed": 1,
+    "kill_rate": 1.0,
+    "survivors": []
+   },
+   "distract": {
+    "total": 0,
+    "killed": 0,
+    "kill_rate": null,
+    "survivors": [],
+    "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/command-examples-help/distractors-1.json"
+   },
+   "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true,
+    "seconds": 93
+   }
+  },
+  {
+   "id": "context-abort-with",
+   "status": "built",
+   "attempts": 2,
+   "category": "E",
+   "f2p": 6,
+   "p2p": 2434,
+   "mutation": {
+    "total": 1,
+    "killed": 1,
+    "kill_rate": 1.0,
+    "survivors": []
+   },
+   "distract": {
+    "total": 0,
+    "killed": 0,
+    "kill_rate": null,
+    "survivors": [],
+    "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/context-abort-with/distractors-1.json"
+   },
+   "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true,
+    "seconds": 86
+   }
+  },
+  {
+   "id": "isolated-fs-template",
+   "status": "built",
+   "attempts": 1,
+   "category": "E",
+   "f2p": 7,
+   "p2p": 2434,
+   "mutation": {
+    "total": 3,
+    "killed": 3,
+    "kill_rate": 1.0,
+    "survivors": []
+   },
+   "distract": {
+    "total": 0,
+    "killed": 0,
+    "kill_rate": null,
+    "survivors": [],
+    "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/isolated-fs-template/distractors-0.json"
+   },
+   "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true,
+    "seconds": 98
+   }
+  }
+ ],
+ "rejected": [],
+ "seconds": 561
+}

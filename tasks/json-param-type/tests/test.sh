@@ -12,7 +12,8 @@ want() { grep "^$1 " /tests/integrity.expected | cut -d' ' -f2; }
 stop_leftovers
 restore cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 || tamper "could not restore the base files"
 [ "$(base_hash)" = "$(want base)" ] || tamper "files outside src/ differ from the base commit"
-[ "$(toolchain_hash)" = "$(want toolchain)" ] || tamper "Python toolchain changed (interpreter, stdlib, pytest or a start-up hook)"
+[ -n "$(want "toolchain-$HOSTTYPE")" ] || tamper "no expected toolchain hash for CPU type $HOSTTYPE"
+[ "$(toolchain_hash)" = "$(want "toolchain-$HOSTTYPE")" ] || tamper "Python toolchain changed (interpreter, stdlib, pytest or a start-up hook)"
 
 cp /tests/test_feature_*.py tests/
 export PYTHONPYCACHEPREFIX=$(mktemp -d)  # ignore bytecode planted in the image

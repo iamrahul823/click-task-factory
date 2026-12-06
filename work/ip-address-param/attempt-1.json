@@ -8,5 +8,12 @@
   "killed": 8,
   "kill_rate": 1.0,
   "survivors": []
+ },
+ "distract": {
+  "total": 0,
+  "killed": 0,
+  "kill_rate": null,
+  "survivors": [],
+  "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/ip-address-param/distractors-1.json"
  }
 }

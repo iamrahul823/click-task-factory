@@ -1,0 +1,302 @@
+{
+ "alias-command-group [terminus-2]": {
+  "task": "alias-command-group",
+  "measurement": "terminus-2",
+  "attempts": 1,
+  "solved": 1,
+  "solve_rate": 1.0,
+  "unfair_failures": 0,
+  "verdict": "easy",
+  "rollouts": [
+   {
+    "rollout": 0,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [
+     "test_alias_group.py"
+    ],
+    "verifier": "evidence/agent-eval/alias-command-group/verifier/test-stdout.txt",
+    "trajectory": "evidence/agent-eval/alias-command-group/agent/trajectory.json"
+   }
+  ]
+ },
+ "conditionally-required-options [terminus-2]": {
+  "task": "conditionally-required-options",
+  "measurement": "terminus-2",
+  "attempts": 1,
+  "solved": 1,
+  "solve_rate": 1.0,
+  "unfair_failures": 0,
+  "verdict": "easy",
+  "rollouts": [
+   {
+    "rollout": 0,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [
+     "test_options.py"
+    ],
+    "verifier": "evidence/agent-eval/conditionally-required-options/verifier/test-stdout.txt",
+    "trajectory": "evidence/agent-eval/conditionally-required-options/agent/trajectory.json"
+   }
+  ]
+ },
+ "context-abort-with [terminus-2]": {
+  "task": "context-abort-with",
+  "measurement": "terminus-2",
+  "attempts": 1,
+  "solved": 1,
+  "solve_rate": 1.0,
+  "unfair_failures": 0,
+  "verdict": "easy",
+  "rollouts": [
+   {
+    "rollout": 0,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [
+     "test_context.py"
+    ],
+    "verifier": "evidence/agent-eval/context-abort-with/verifier/test-stdout.txt",
+    "trajectory": "evidence/agent-eval/context-abort-with/agent/trajectory.json"
+   }
+  ]
+ },
+ "json-param-type [terminus-2]": {
+  "task": "json-param-type",
+  "measurement": "terminus-2",
+  "attempts": 1,
+  "solved": 1,
+  "solve_rate": 1.0,
+  "unfair_failures": 0,
+  "verdict": "easy",
+  "rollouts": [
+   {
+    "rollout": 0,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [
+     "test_info_dict.py"
+    ],
+    "verifier": "evidence/agent-eval/json-param-type/verifier/test-stdout.txt",
+    "trajectory": "evidence/agent-eval/json-param-type/agent/trajectory.json"
+   }
+  ]
+ },
+ "layered-command-chain [terminus-2-anthropic-claude-sonnet-4-6]": {
+  "task": "layered-command-chain",
+  "measurement": "terminus-2-anthropic-claude-sonnet-4-6",
+  "attempts": 5,
+  "solved": 0,
+  "solve_rate": 0.0,
+  "unfair_failures": 0,
+  "verdict": "fair_hard",
+  "rollouts": [
+   {
+    "rollout": 0,
+    "class": "FEATURE-MISS",
+    "tests": [
+     "tests/test_feature_layered_command_chain.py::test_result_callback_of_source_fires"
+    ],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/layered-command-chain/terminus-2-anthropic-claude-sonnet-4-6-rollout-0-verifier.txt",
+    "trajectory": "evidence/agent-eval/layered-command-chain/terminus-2-anthropic-claude-sonnet-4-6-rollout-0-trajectory.json"
+   },
+   {
+    "rollout": 1,
+    "class": "FEATURE-MISS",
+    "tests": [
+     "tests/test_feature_layered_command_chain.py::test_result_callback_of_source_fires"
+    ],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/layered-command-chain/terminus-2-anthropic-claude-sonnet-4-6-rollout-1-verifier.txt",
+    "trajectory": "evidence/agent-eval/layered-command-chain/terminus-2-anthropic-claude-sonnet-4-6-rollout-1-trajectory.json"
+   },
+   {
+    "rollout": 2,
+    "class": "FEATURE-MISS",
+    "tests": [
+     "tests/test_feature_layered_command_chain.py::test_result_callback_of_source_fires"
+    ],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/layered-command-chain/terminus-2-anthropic-claude-sonnet-4-6-rollout-2-verifier.txt",
+    "trajectory": "evidence/agent-eval/layered-command-chain/terminus-2-anthropic-claude-sonnet-4-6-rollout-2-trajectory.json"
+   },
+   {
+    "rollout": 3,
+    "class": "FEATURE-MISS",
+    "tests": [
+     "tests/test_feature_layered_command_chain.py::test_result_callback_of_source_fires"
+    ],
+    "edited_existing_tests": [
+     "test_imports.py"
+    ],
+    "verifier": "evidence/agent-eval/layered-command-chain/terminus-2-anthropic-claude-sonnet-4-6-rollout-3-verifier.txt",
+    "trajectory": "evidence/agent-eval/layered-command-chain/terminus-2-anthropic-claude-sonnet-4-6-rollout-3-trajectory.json"
+   },
+   {
+    "rollout": 4,
+    "class": "FEATURE-MISS",
+    "tests": [
+     "tests/test_feature_layered_command_chain.py::test_result_callback_of_source_fires"
+    ],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/layered-command-chain/terminus-2-anthropic-claude-sonnet-4-6-rollout-4-verifier.txt",
+    "trajectory": "evidence/agent-eval/layered-command-chain/terminus-2-anthropic-claude-sonnet-4-6-rollout-4-trajectory.json"
+   }
+  ]
+ },
+ "option-help-groups [terminus-2]": {
+  "task": "option-help-groups",
+  "measurement": "terminus-2",
+  "attempts": 1,
+  "solved": 1,
+  "solve_rate": 1.0,
+  "unfair_failures": 0,
+  "verdict": "easy",
+  "rollouts": [
+   {
+    "rollout": 0,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [
+     "test_info_dict.py",
+     "test_options.py"
+    ],
+    "verifier": "evidence/agent-eval/option-help-groups/verifier/test-stdout.txt",
+    "trajectory": "evidence/agent-eval/option-help-groups/agent/trajectory.json"
+   }
+  ]
+ },
+ "param-requires-constraint [terminus-2-anthropic-claude-sonnet-4-6-remeasure]": {
+  "task": "param-requires-constraint",
+  "measurement": "terminus-2-anthropic-claude-sonnet-4-6-remeasure",
+  "attempts": 5,
+  "solved": 5,
+  "solve_rate": 1.0,
+  "unfair_failures": 0,
+  "verdict": "easy",
+  "rollouts": [
+   {
+    "rollout": 0,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-0-verifier-remeasure.txt",
+    "trajectory": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-0-trajectory-remeasure.json"
+   },
+   {
+    "rollout": 1,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-1-verifier-remeasure.txt",
+    "trajectory": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-1-trajectory-remeasure.json"
+   },
+   {
+    "rollout": 2,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-2-verifier-remeasure.txt",
+    "trajectory": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-2-trajectory-remeasure.json"
+   },
+   {
+    "rollout": 3,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-3-verifier-remeasure.txt",
+    "trajectory": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-3-trajectory-remeasure.json"
+   },
+   {
+    "rollout": 4,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-4-verifier-remeasure.txt",
+    "trajectory": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-4-trajectory-remeasure.json"
+   }
+  ]
+ },
+ "param-requires-constraint [terminus-2-anthropic-claude-sonnet-4-6]": {
+  "task": "param-requires-constraint",
+  "measurement": "terminus-2-anthropic-claude-sonnet-4-6",
+  "attempts": 5,
+  "solved": 1,
+  "solve_rate": 0.2,
+  "unfair_failures": 3,
+  "verdict": "INVALID: unfair failures",
+  "rollouts": [
+   {
+    "rollout": 0,
+    "class": "FEATURE-MISS",
+    "tests": [
+     "tests/test_feature_param_requires_constraint.py::test_requires_multiple_deps_all_missing"
+    ],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-0-verifier.txt",
+    "trajectory": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-0-trajectory.json"
+   },
+   {
+    "rollout": 1,
+    "class": "UNSTATED",
+    "tests": [
+     "tests/test_info_dict.py::test_command[Command]",
+     "tests/test_info_dict.py::test_command[Group]",
+     "tests/test_info_dict.py::test_command[Nested",
+     "tests/test_info_dict.py::test_context",
+     "tests/test_info_dict.py::test_parameter[Flag",
+     "tests/test_info_dict.py::test_parameter[Option]"
+    ],
+    "edited_existing_tests": [
+     "test_info_dict.py"
+    ],
+    "verifier": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-1-verifier.txt",
+    "trajectory": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-1-trajectory.json"
+   },
+   {
+    "rollout": 2,
+    "class": "UNSTATED",
+    "tests": [
+     "tests/test_info_dict.py::test_command[Command]",
+     "tests/test_info_dict.py::test_command[Group]",
+     "tests/test_info_dict.py::test_command[Nested",
+     "tests/test_info_dict.py::test_context",
+     "tests/test_info_dict.py::test_parameter[Flag",
+     "tests/test_info_dict.py::test_parameter[Option]"
+    ],
+    "edited_existing_tests": [
+     "test_info_dict.py"
+    ],
+    "verifier": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-2-verifier.txt",
+    "trajectory": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-2-trajectory.json"
+   },
+   {
+    "rollout": 3,
+    "class": "UNSTATED",
+    "tests": [
+     "tests/test_info_dict.py::test_command[Command]",
+     "tests/test_info_dict.py::test_command[Group]",
+     "tests/test_info_dict.py::test_command[Nested",
+     "tests/test_info_dict.py::test_context",
+     "tests/test_info_dict.py::test_parameter[Flag",
+     "tests/test_info_dict.py::test_parameter[Option]"
+    ],
+    "edited_existing_tests": [
+     "test_info_dict.py"
+    ],
+    "verifier": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-3-verifier.txt",
+    "trajectory": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-3-trajectory.json"
+   },
+   {
+    "rollout": 4,
+    "class": "SOLVED",
+    "tests": [],
+    "edited_existing_tests": [],
+    "verifier": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-4-verifier.txt",
+    "trajectory": "evidence/agent-eval/param-requires-constraint/terminus-2-anthropic-claude-sonnet-4-6-rollout-4-trajectory.json"
+   }
+  ]
+ }
+}

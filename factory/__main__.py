@@ -20,8 +20,18 @@ def main():
     r.add_argument("-j", type=int, default=3, help="categories built in parallel")
     r.add_argument("--per-category", type=int, default=1, choices=[1, 2],
                    help="tasks per category (2 = 10 tasks from 5 categories)")
+    r.add_argument("--candidates", type=int, default=2,
+                   help="candidate features proposed per category (more = better odds of a hard one)")
     r.add_argument("--llm", choices=["live", "replay"], default="live",
                    help="replay = rebuild from cache/llm with no API key")
+    r.add_argument("--difficulty-gate", action="store_true",
+                   help="run a real agent on each task and reject the ones it solves too often")
+    r.add_argument("--eval-agent", default="terminus-2", help="Harbor agent for the difficulty gate")
+    r.add_argument("--eval-model", default="gemini/gemini-3.8-flash",
+                   help="model(s) the eval agent uses; comma-separate several to reject tasks any one solves")
+    r.add_argument("--eval-k", type=int, default=pipeline.EVAL_K, help="agent rollouts per task")
+    r.add_argument("--max-solve-rate", type=float, default=pipeline.MAX_SOLVE_RATE,
+                   help="reject a task solved more often than this (too easy)")
     v = sub.add_parser("validate", help="run the Harbor nop/oracle matrix on task folders")
     v.add_argument("tasks", nargs="+")
     up = sub.add_parser("upstream", help="run feature tests on newer upstream click (expect 0 passing)")
@@ -43,7 +53,15 @@ def main():
 
     if a.cmd == "run":
         llm.MODE = a.llm
-        rep = pipeline.run(a.repo, a.commit, a.n, a.j, a.per_category, log=lambda m: print(m, flush=True))
+        eval_cfg = None
+        if a.difficulty_gate and a.llm == "replay":
+            print("difficulty gate skipped in replay mode (it needs a live agent + API key)", flush=True)
+        elif a.difficulty_gate:
+            eval_cfg = {"agent": a.eval_agent,
+                        "models": [m.strip() for m in a.eval_model.split(",") if m.strip()],
+                        "k": a.eval_k, "max": a.max_solve_rate}
+        rep = pipeline.run(a.repo, a.commit, a.n, a.j, a.per_category, eval_cfg=eval_cfg,
+                           candidates=a.candidates, log=lambda m: print(m, flush=True))
         sys.exit(0 if len(rep["tasks"]) >= a.n * a.per_category else 1)
 
     rows = {}

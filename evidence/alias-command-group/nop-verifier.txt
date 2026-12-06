@@ -2,7 +2,7 @@ FAILED tests/test_feature_alias_command_group.py::test_alias_group_non_existent_
 FAILED tests/test_feature_alias_command_group.py::test_alias_group_multiple_aliases
 FAILED tests/test_feature_alias_command_group.py::test_alias_group_no_aliases
 FAILED tests/test_feature_alias_command_group.py::test_alias_group_direct_instantiation
-9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.60s
+9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.04s
 FAIL tests/test_feature_alias_command_group.py::test_alias_group_alias_help_shows_actual_name
 FAIL tests/test_feature_alias_command_group.py::test_alias_group_direct_instantiation
 FAIL tests/test_feature_alias_command_group.py::test_alias_group_help_output_clean

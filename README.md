@@ -2,19 +2,26 @@
 
 An automated pipeline that reads a local clone of **pallets/click** at release **8.5.1**
 (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`) and produces validated **Harbor 0.25**
-feature-development tasks. Gemini writes; Docker measures; nothing the model says is trusted.
+feature-development tasks. A model writes; Docker measures; nothing the model says is trusted.
 
-Innodata AI Hackathon 2026, Track 1 (Coding Task Factory) · team DRISTI.
+**Most task factories ship tasks that agents solve. We also measure whether a task is hard,
+and prove that the failure is fair.** `layered-command-chain`: Claude Sonnet 4.6 (Harbor
+`terminus-2`) solved it 0 of 5 times, and every attempt misses a rule that the instruction
+states. Our own audit also caught a task that only *looked* hard (1/5): the agents had followed
+a rule we never stated. With that rule stated, the same task was solved 5/5. We show both
+([evidence/FAILURES.md](evidence/FAILURES.md)).
+
+Innodata AI Hackathon 2026, Track 1 (Coding Task Factory) · team DRISTI (Rahul, Divya J).
 
 ## Judging criteria at a glance
 
 | Criterion (weight) | Claim | Evidence | Check it yourself |
 |---|---|---|---|
-| **Working implementation** (25%) | One command builds all 10 tasks end to end. 0 hand-edited task files. Replay mode rebuilds everything from the saved model answers, with no API key. Pipeline: Python standard library only. | `reports/run_*.json`, `work/pipeline.log`, `cache/llm/` | `python3 -m factory run --per-category 2 --llm replay` |
-| **Accuracy & validation** (25%) | 10/10 tasks: Harbor nop 0.0, oracle 1.0. F2P/P2P measured in Docker (76 feature tests, 2,434 regression tests per task). Mutation: 46/51 code mutants caught (90%). Cheat suite: 10 cheats × 10 tasks through real Harbor, 0 of 100 score above 0.0. | `evidence/VALIDATION.md`, `evidence/CHEATS.md`, `evidence/<task>/` | `python3 -m factory validate tasks/*` · `python3 scripts/cheat_suite.py tasks/*` |
-| **Meaningful variation** (20%) | 5 behaviour categories × 2 tasks, each a different area of click: parameter types, command structure, parameter interaction, help output, runtime utilities. Every proposal must add new identifiers. | `reports/run_*.md`, `task.toml` (`category`) | `python -m unittest discover -s factory_tests` (distinct tasks, ≥ 5 categories) |
-| **Originality & engineering** (15%) | Repair loop feeds measured failures back to the model. The verifier treats the agent's container as hostile (process sweep, hash-checked restore and toolchain). We found 7 holes in our own first verifier with the cheat suite and closed them. Live dashboard of every stage, log and file. | `evidence/CHEATS_before_hardening.md`, `factory/templates/test.sh` | `python3 -m factory ui` |
-| **Practical impact & clarity** (15%) | Features are new: 0 of 76 feature tests pass on click's newest `main`. A real agent (Harbor `terminus-2` + Gemini) solved 5 of 5 tasks from `instruction.md` alone, so the instructions are complete; it also shows the tasks are easy (see Limits). | `evidence/UPSTREAM.json`, `evidence/AGENT_EVAL.json`, `evidence/agent-eval/` | `python3 -m factory upstream tasks/*` |
+| **Working implementation** (25%) | One command builds the 10 core tasks end to end. 0 hand-edited task files. Replay mode rebuilds them from the saved model answers, with no API key (10/10, 561 s). Pipeline: Python standard library only. **Runs on Intel/AMD and Apple Silicon** (nop 0.0 / oracle 1.0 on both). | `reports/run_*.json`, `cache/llm/`, `evidence/PORTABILITY.md` | `python3 -m factory run --per-category 2 --llm replay` |
+| **Accuracy & validation** (25%) | 11/11 tasks: Harbor nop 0.0, oracle 1.0. F2P/P2P measured in Docker (2,434 regression tests per task). Mutation: 90%+ of code mutants caught. Distractor gate: the model writes plausible wrong solutions; the tests must reject them. Cheat suite: 10 cheats × 11 tasks through real Harbor, every run scores 0.0. | `evidence/VALIDATION.md`, `evidence/CHEATS.md`, `evidence/<task>/` | `python3 -m factory validate tasks/*` · `python3 scripts/cheat_suite.py tasks/*` |
+| **Meaningful variation** (20%) | 5 behaviour categories, each a different area of click: parameter types, command structure, parameter interaction, help output, runtime utilities. Every proposal must add new identifiers. | `reports/run_*.md`, `task.toml` (`category`) | `python -m unittest discover -s factory_tests` (distinct tasks, ≥ 5 categories) |
+| **Originality & engineering** (15%) | **Measured difficulty with a fairness proof.** `scripts/classify_failures.py` reads each agent attempt's verifier log *and* trajectory and labels it: feature miss, regression, unstated rule, or harness. A task counts as hard only if no failure is unfair. The hostile-container verifier: we found 7 holes in our own first verifier and closed them. | `evidence/FAILURES.md`, `evidence/CHEATS_before_hardening.md` | `python3 scripts/classify_failures.py` |
+| **Practical impact & clarity** (15%) | Features are new: no feature test passes on click's newest `main`. Easy tasks are solved by real agents from `instruction.md` alone (5/5), so the instructions are complete. The hard task gives a clear training signal: a frontier agent fails a stated rule. | `evidence/UPSTREAM.json`, `evidence/AGENT_EVAL.json`, `evidence/agent-eval/` | `python3 -m factory upstream tasks/*` |
 
 ## How a task is made
 
@@ -26,11 +33,13 @@ click 8.5.1 ─► analyze (ast API map) ─► propose (Gemini, 2 ideas × 5 ca
                 │ gate 1  Docker: feature tests fail before, pass after;     │    (repair loop,
                 │         all 2,434 click tests still pass                   │     max 4 tries)
                 │ gate 2  mutation: ≥ 60% of single-line bugs caught         │
+                │         distractors: plausible wrong solutions must fail   │
                 │ gate 3  fairness: a second model finds no unstated rule    │
                 │ gate 4  harbor nop = 0.0, harbor oracle = 1.0              │
+                │ gate 5  (optional) difficulty: real agent, k attempts      │
                 └─────────────────────────────┬──────────────────────────────┘
                                               ▼
-              tasks/<id>/   then: upstream check · cheat suite · real-agent run
+   tasks/<id>/  then: upstream check · cheat suite · failure classifier (fair or not?)
 ```
 
 ## Quick start
@@ -54,7 +63,11 @@ rm -rf cache/llm && python3 -m factory run --per-category 2
 python3 -m factory validate tasks/*      # official matrix: harbor nop (0.0) and oracle (1.0)
 python3 -m factory upstream tasks/*      # feature tests on click main: expect 0 passing
 python3 scripts/cheat_suite.py tasks/*   # 10 cheats through real Harbor: expect 0.0 each
+python3 scripts/classify_failures.py     # label every real-agent attempt; fair-hard or not
 python -m unittest discover -s factory_tests   # factory unit tests (no Docker)
+
+# D. Hunt for hard tasks (needs a live model and an agent): reject tasks the agent solves often
+python3 -m factory run --per-category 1 --candidates 3 --difficulty-gate --eval-k 3
 ```
 
 The official commands per task:
@@ -62,21 +75,49 @@ The official commands per task:
 
 ## Results (run of record)
 
-| Task | Category | Tries | F2P | Mutants caught | nop | oracle | Real agent |
+| Task | Category | F2P | Mutants caught | nop | oracle | Real agent | Difficulty |
 |---|---|---|---|---|---|---|---|
-| ip-address-param | param type | 2 | 9 | 8/8 | 0.0 | 1.0 | – |
-| json-param-type | param type | 1 | 8 | 6/6 | 0.0 | 1.0 | 1.0 |
-| alias-command-group | command structure | 2 | 9 | 3/5 | 0.0 | 1.0 | 1.0 |
-| fallback-command-group | command structure | 2 | 8 | 7/8 | 0.0 | 1.0 | – |
-| mutually-exclusive-options | param interaction | 2 | 7 | 7/8 | 0.0 | 1.0 | – |
-| conditionally-required-options | param interaction | 3 | 8 | 7/8 | 0.0 | 1.0 | 1.0 |
-| option-help-groups | help output | 3 | 7 | 3/3 | 0.0 | 1.0 | 1.0 |
-| command-examples-help | help output | 2 | 7 | 1/1 | 0.0 | 1.0 | – |
-| context-abort-with | runtime utility | 2 | 6 | 1/1 | 0.0 | 1.0 | 1.0 |
-| isolated-fs-template | runtime utility | 1 | 7 | 3/3 | 0.0 | 1.0 | – |
+| ip-address-param | param type | 9 | 8/8 | 0.0 | 1.0 | – | unmeasured |
+| json-param-type | param type | 8 | 6/6 | 0.0 | 1.0 | 1/1 | easy |
+| alias-command-group | command structure | 9 | 3/5 | 0.0 | 1.0 | 1/1 | easy |
+| fallback-command-group | command structure | 8 | 7/8 | 0.0 | 1.0 | – | unmeasured |
+| **layered-command-chain** | command structure | 10 | all (100%) | 0.0 | 1.0 | **0/5** | **hard, fair** |
+| mutually-exclusive-options | param interaction | 7 | 7/8 | 0.0 | 1.0 | – | unmeasured |
+| conditionally-required-options | param interaction | 8 | 7/8 | 0.0 | 1.0 | 1/1 | easy |
+| option-help-groups | help output | 7 | 3/3 | 0.0 | 1.0 | 1/1 | easy |
+| command-examples-help | help output | 7 | 1/1 | 0.0 | 1.0 | – | unmeasured |
+| context-abort-with | runtime utility | 6 | 1/1 | 0.0 | 1.0 | 1/1 | easy |
+| isolated-fs-template | runtime utility | 7 | 3/3 | 0.0 | 1.0 | – | unmeasured |
 
-*Tries* = model attempts; more than 1 means a gate failed and the repair loop fixed it with no
-human edit. Real agent: Harbor `terminus-2` with `gemini-3.8-flash`, 5–33 min per task.
+Real agent: Harbor `terminus-2`. Easy tasks: `gemini-3.8-flash`, one attempt each (5–33 min).
+`layered-command-chain`: `claude-sonnet-4-6`, 5 attempts. It came from the hard-task hunt
+(`scripts/hunt_hard2.py`, written by `claude-sonnet-4-6`); its 4 plausible wrong solutions
+were all rejected by the tests. The other 10 tasks rebuild with `--llm replay`.
+
+## Hard, and fair: how we check
+
+A failed attempt only proves a task is hard if the agent failed for a fair reason.
+`scripts/classify_failures.py` labels each attempt from the verifier log and the agent's
+shell commands (no model involved):
+
+| Label | Meaning | Fair? |
+|---|---|---|
+| FEATURE-MISS | a feature test failed (every graded rule is stated: gate 3) | yes |
+| REGRESSION | feature done, but an existing test broke that the agent never touched | yes |
+| UNSTATED | feature done; the only broken tests are in files the agent edited (the grader restores `tests/`) | **no** |
+| HARNESS | no reward, or the verifier stopped (TAMPER) | **no** |
+
+| Task | Agent | Attempts | Result |
+|---|---|---|---|
+| layered-command-chain | claude-sonnet-4-6 | FEATURE-MISS × 5 | **0/5, fair-hard**: every attempt misses the stated `result_callback` rule |
+| param-requires-constraint (not shipped) | claude-sonnet-4-6 | FEATURE-MISS, UNSTATED × 3, SOLVED | **1/5, invalid**: 3 agents updated click's own `test_info_dict.py`, as click maintainers do, and the grader restored it |
+| same task, rule stated | claude-sonnet-4-6 | SOLVED × 5 | **5/5, easy** |
+
+The lesson is now part of every task: each `instruction.md` ends with "Existing tests under
+`tests/` are part of the grader. The original test files are restored before grading, and every
+existing test must still pass." (All 5 Gemini runs also edited click's tests; they still passed.)
+`layered-command-chain` was measured before that sentence was added. The sentence is about
+existing tests only, and all 5 attempts fail a feature test, so it cannot change any outcome.
 
 ## Live dashboard
 
@@ -124,13 +165,19 @@ Reward: any `pass_to_pass` failure → 0.0; otherwise the share of passing `fail
 
 ## Limits (stated openly)
 
-- **The tasks are easy for a current agent**: 5 of 5 solved by `terminus-2` + `gemini-3.8-flash`.
-  They are clean, fully specified, entry-level features with 6–9 feature tests each.
-- Two tasks have only 1 mutant each, so their mutation score proves little.
+- **Only 1 of 11 tasks is measured hard.** 5 are measured easy, 5 are not measured. Hard
+  features are rare: of 13 built tasks measured with Claude Sonnet 4.6 (k = 2 to 5),
+  1 stayed hard and fair (`evidence/LEVER.json`, `evidence/agent-eval/`).
+- The hard task is measured with one model family (5 attempts), before the grader sentence
+  was added (see above for why that cannot change the outcome).
+- 6–10 feature tests per task. Mutation and distractor gates check test strength, but two
+  tasks have only 1 mutant each, so their mutation score proves little.
 - The verifier runs in the agent's container (Harbor shared mode). An agent that replaces core
   system binaries could still defeat the hash checks.
 - One repository (click). The pipeline is generic Python + pytest, but only click was run.
 
-Models and tools: Gemini (`gemini-3.1-pro-preview` to write, `gemini-3.8-flash` to review and
-as the evaluation agent), Harbor 0.25, Docker. Built with Claude Code (Claude Opus 5.5).
+Models and tools: Gemini (`gemini-3.1-pro-preview` writes the 10 core tasks, `gemini-3.8-flash`
+reviews and is the easy-task evaluation agent); Claude Sonnet 4.6 (through an
+Anthropic-compatible endpoint) writes in the hard-task hunt and is the hard-task evaluation
+agent; Harbor 0.25, Docker. Built with Claude Code (Claude Opus 5.5).
 Details: [docs/TECHNICAL.md](docs/TECHNICAL.md).

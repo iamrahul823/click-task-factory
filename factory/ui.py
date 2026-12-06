@@ -102,6 +102,25 @@ def artifacts(tid):
     return out
 
 
+def fallback(tid):
+    """Facts for a task that is not in the last run's report (e.g. built by the hard-task hunt):
+    from its task.toml, patch, Harbor verifier evidence and the failure classifier."""
+    toml = _read(ROOT / "tasks" / tid / "task.toml") or ""
+    kv = dict(re.findall(r'^(\w+) = "?([^"\n]*)"?$', toml, re.M))
+    patch = _read(ROOT / "tasks" / tid / "solution" / "solution.patch") or ""
+    harbor = {}
+    for a in ("nop", "oracle"):
+        m = re.search(r"reward ([0-9.]+)", _read(ROOT / "evidence" / tid / f"{a}-verifier.txt") or "")
+        harbor[a] = float(m.group(1)) if m else None
+    agent = [{"model": m["measurement"].replace("terminus-2-", "").replace("terminus-2", "gemini-3.8-flash"), "solved": m["solved"], "attempts": m["attempts"],
+              "verdict": m["verdict"]} for m in (_json(ROOT / "evidence" / "FAILURES.json") or {}).values()
+             if m["task"] == tid]
+    return {"title": kv.get("description"), "category": kv.get("category"), "difficulty": kv.get("difficulty"),
+            "generator": kv.get("generator_model"), "mutation": kv.get("mutation_kill_rate"),
+            "distractors": kv.get("distractor_kill_rate"), "files": re.findall(r"^\+\+\+ b/(\S+)", patch, re.M),
+            "harbor": harbor, "agent": agent}
+
+
 def task(tid):
     t, w = ROOT / "tasks" / tid, ROOT / "work" / tid
     tests = sorted(t.glob("tests/test_feature_*.py"))
@@ -117,6 +136,7 @@ def task(tid):
         "attempts": [_json(f) for f in sorted(w.glob("attempt-*.json"))],
         "artifacts": artifacts(tid),
         "agent": None,
+        "fb": fallback(tid),
     }
     d = _agent_dir(tid)
     traj = d and _json(d / "agent" / "trajectory.json")
@@ -133,6 +153,40 @@ def task(tid):
                         "reward": _agent_reward(tid), "metrics": traj.get("final_metrics"),
                         "verifier": _read(d / "verifier" / "test-stdout.txt", 30000)}
     return out
+
+
+def evidence():
+    """Run-independent proof shown on the 'Hard & fair' and 'Cheat suite' pages."""
+    ev = ROOT / "evidence"
+    instr = {}
+    for meas in (_json(ev / "FAILURES.json") or {}).values():
+        t = meas["task"]
+        p = ROOT / "tasks" / t / "instruction.md"
+        instr[t] = _read(p) if p.exists() else None
+    return {"failures": _json(ev / "FAILURES.json"), "instructions": instr,
+            "cheats": _json(ev / "CHEATS.json"), "cheats_before": _json(ev / "CHEATS_before_hardening.json"),
+            "upstream": _json(ev / "UPSTREAM.json"), "portability": _read(ev / "PORTABILITY.md")}
+
+
+def attempt(rel):
+    """One agent attempt: its steps (what it thought and typed) and the verifier result."""
+    f = file(rel)
+    if not f or not rel.startswith("evidence/agent-eval/") or not rel.endswith(".json"):
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cf", ROOT / "scripts" / "classify_failures.py")
+    cf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cf)
+    steps = []
+    for s in json.loads(f["text"]).get("steps", []):
+        if s.get("source") != "agent":
+            continue
+        cmds = [c.get("arguments", {}).get("keystrokes") or "" for c in s.get("tool_calls") or []]
+        obs = "\n".join(r.get("content", "") for r in (s.get("observation") or {}).get("results", []))
+        steps.append({"id": s.get("step_id"), "message": (s.get("message") or "")[:3000],
+                      "commands": [{"text": c, "edits": sorted(cf.edits_test(c))} for c in cmds],
+                      "output": obs[-2500:]})
+    return {"path": rel, "steps": steps}
 
 
 def file(rel):
@@ -164,6 +218,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/file":
             f = file(q.get("path", [""])[0])
             return self._send(200, json.dumps(f)) if f else self._send(404, '{"error": "not found"}')
+        if path == "/api/evidence":
+            return self._send(200, json.dumps(evidence()))
+        if path == "/api/attempt":
+            a = attempt(q.get("path", [""])[0])
+            return self._send(200, json.dumps(a)) if a else self._send(404, '{"error": "not found"}')
         m = re.match(r"^/api/task/(.+)$", path)
         if m and TASK_ID.match(m.group(1)) and (ROOT / "tasks" / m.group(1)).is_dir():
             return self._send(200, json.dumps(task(m.group(1))))

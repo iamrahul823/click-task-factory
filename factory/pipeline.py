@@ -15,10 +15,17 @@ from . import llm, prompts, sandbox
 
 ROOT = Path(__file__).resolve().parent.parent
 TPL = ROOT / "factory" / "templates"
-MAX_ATTEMPTS = 4
+MAX_ATTEMPTS = 6
 MIN_TESTS = 4
 MIN_KILL_RATE = 0.6
 MAX_MUTANTS = 8
+# Appended to every instruction. Without it, agents that update click's own tests after a change
+# (as click maintainers do) fail when the grader restores them: an unstated rule we found in
+# agent trajectories (evidence/FAILURES.md).
+GRADER_NOTE = ("Existing tests under `tests/` are part of the grader. The original test files are "
+               "restored before grading, and every existing test must still pass.")
+EVAL_K = 3                # rollouts of the real agent per task in the difficulty gate
+MAX_SOLVE_RATE = 0.60      # reject a task the agent solves more often than this (too easy)
 EVENTS = ROOT / "work" / "events.jsonl"
 PIPELINE_LOG = ROOT / "work" / "pipeline.log"
 _lock = threading.Lock()
@@ -87,9 +94,9 @@ def analyze(repo):
 
 
 # ---------------------------------------------------------------- propose
-def propose(repo, api_map, names):
-    """Ask for 2 candidates per category; keep the ones that are new, valid and disjoint."""
-    out = llm.ask("propose", prompts.propose(api_map), "pro")["proposals"]
+def propose(repo, api_map, names, n_per_cat=2):
+    """Ask for n_per_cat candidates per category; keep the ones that are new, valid and disjoint."""
+    out = llm.ask("propose", prompts.propose(api_map, n_per_cat), "pro")["proposals"]
     seen, by_cat = set(), {c: [] for c in prompts.CATEGORIES}
     for p in out:
         ids = set(p.get("new_identifiers") or [])
@@ -222,6 +229,34 @@ def mutation_test(repo, image, files, tname, test_src, f2p):
             "survivors": [d for d, k in results if not k]}
 
 
+def distractor_test(repo, image, key, instruction, reference_edits, tname, test_src, f2p):
+    """Semantic test-strength: ask the model for plausible-but-WRONG implementations and require
+    the feature tests to reject each one. A survivor (wrong impl that passes every fail_to_pass
+    test) means the tests pass vacuously. Complements mutation_test (syntactic single-line bugs)."""
+    try:
+        spec = llm.ask(key, prompts.distractors(instruction, reference_edits), "pro")
+    except RuntimeError as e:  # replay of a run made before this gate existed: no cached answer
+        if llm.MODE != "replay":
+            raise
+        return {"total": 0, "killed": 0, "kill_rate": None, "survivors": [], "skipped": str(e)}
+
+    def one(d):
+        try:
+            files = apply_edits(repo, d["edits"])
+        except (EditError, KeyError, TypeError):
+            return None  # unusable or non-applying distractor: skip, do not penalise
+        res, _ = sandbox.run(image, make_patch(repo, files), {tname: test_src}, f"tests/{tname}")
+        caught = (not res) or any(res.get(t) != "passed" for t in f2p)
+        return (str(d.get("violates", "unspecified defect")), caught)
+
+    with ThreadPoolExecutor(4) as ex:
+        results = [r for r in ex.map(one, spec.get("distractors") or []) if r is not None]
+    killed = sum(1 for _, c in results if c)
+    return {"total": len(results), "killed": killed,
+            "kill_rate": round(killed / len(results), 3) if results else None,
+            "survivors": [w for w, c in results if not c]}
+
+
 # ---------------------------------------------------------------- verify one attempt
 def verify(repo, image, baseline, impl, tname):
     """Measure F2P/P2P in Docker. Returns (facts, problems)."""
@@ -259,13 +294,13 @@ def verify(repo, image, baseline, impl, tname):
 
 
 # ---------------------------------------------------------------- package + harbor
-def package(repo, prop, impl, facts, mutation, model, dest):
+def package(repo, prop, impl, facts, mutation, model, dest, distract=None):
     shutil.rmtree(dest, ignore_errors=True)
     for d in ("environment", "solution", "tests"):
         (dest / d).mkdir(parents=True)
     tname = test_name(prop)
     w = lambda rel, text: (dest / rel).write_text(text, newline="\n")  # noqa: E731
-    w("instruction.md", impl["instruction"].strip() + "\n")
+    w("instruction.md", impl["instruction"].strip() + "\n\n" + GRADER_NOTE + "\n")
     w("environment/Dockerfile", sandbox.dockerfile(repo.commit, repo.tag))
     w("solution/solution.patch", facts["patch"])
     w("solution/solve.sh", (TPL / "solve.sh").read_text())
@@ -298,13 +333,13 @@ language = "python"
 test_runner = "pytest"
 task_type = "feature"
 category = {q(prompts.CATEGORIES[prop['category']][0])}
-difficulty = "medium"
+difficulty = "unmeasured"
 generator = "click-task-factory"
 generator_model = {q(model or "unknown")}
 fail_to_pass_count = {len(facts['f2p'])}
 pass_to_pass_count = {len(facts['p2p'])}
 mutation_kill_rate = {mutation['kill_rate'] or 0}
-
+{f"distractor_kill_rate = {distract['kill_rate']}{chr(10)}distractors_total = {distract['total']}{chr(10)}" if (distract or {}).get('total') else ""}
 [verifier]
 timeout_sec = 900.0
 
@@ -334,6 +369,60 @@ def harbor(task_dir, agent, out):
     return None
 
 
+# ---------------------------------------------------------------- difficulty gate
+def difficulty_of(solve_rate):
+    """Measured tier from an agent solve rate. None = the agent run crashed (no signal)."""
+    if solve_rate is None:
+        return "unmeasured"
+    if solve_rate <= 0.34:
+        return "hard"
+    if solve_rate <= 0.67:
+        return "medium"
+    return "easy"
+
+
+def solve_rate(task_dir, out, agent, model, k, log=print):
+    """Run a real coding agent k times on the packaged task; measure how often it solves it
+    (reward 1.0). The agent sees only instruction.md. Trajectories go to evidence/agent-eval/."""
+    tid = Path(task_dir).name
+    safe = re.sub(r"[^A-Za-z0-9]+", "-", f"{agent}-{model or 'default'}").strip("-")
+    jobs = Path(out) / f"solve-{safe}"
+    shutil.rmtree(jobs, ignore_errors=True)
+    cmd = ["harbor", "run", "-p", str(task_dir), "-a", agent, "-k", str(k), "-o", str(jobs),
+           "--no-delete", "-y", "-q"]
+    if model:
+        cmd += ["-m", model]
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=3600 * max(1, k))
+    (Path(out) / f"solve-{safe}.log").write_text(p.stdout[-20000:] + p.stderr[-20000:])
+    rewards = [float(f.read_text().strip()) for f in sorted(jobs.rglob("verifier/reward.txt"))]
+    ev = ROOT / "evidence" / "agent-eval" / tid
+    ev.mkdir(parents=True, exist_ok=True)
+    for i, f in enumerate(sorted(jobs.rglob("verifier/test-stdout.txt"))):
+        shutil.copy(f, ev / f"{safe}-rollout-{i}-verifier.txt")
+    solved = sum(1 for r in rewards if r == 1.0)
+    return {"agent": agent, "model": model, "k": k, "rollouts": len(rewards),
+            "rewards": rewards, "solved": solved,
+            "solve_rate": round(solved / len(rewards), 3) if rewards else None}
+
+
+def restamp_difficulty(task_dir, sr):
+    """Rewrite the placeholder difficulty line in a packaged task.toml with measured results."""
+    toml = Path(task_dir) / "task.toml"
+    lines = [f'difficulty = "{difficulty_of(sr["solve_rate"])}"',
+             f'agent_eval_agent = "{sr["agent"]}"',
+             f'agent_eval_model = "{sr["model"]}"',
+             f'agent_eval_k = {sr["k"]}',
+             f'agent_eval_rollouts = {sr["rollouts"]}']
+    if sr["solve_rate"] is not None:
+        lines += [f'agent_solved = {sr["solved"]}', f'agent_solve_rate = {sr["solve_rate"]}']
+    text = toml.read_text()
+    # drop any prior measurement block so a re-stamp replaces it instead of orphaning stale keys
+    text = re.sub(r'^(agent_eval_agent|agent_eval_model|agent_eval_k|agent_eval_rollouts|'
+                  r'agent_solved|agent_solve_rate) = .*\n', "", text, flags=re.M)
+    text = re.sub(r'^difficulty = ".*"$', "\n".join(lines), text, count=1, flags=re.M)
+    toml.write_text(text)
+
+
 # ---------------------------------------------------------------- per-task loop
 def test_name(prop):
     return f"test_feature_{prop['id'].replace('-', '_')}.py"
@@ -349,7 +438,7 @@ def build_task(repo, image, baseline, prop, log):
     impl = feedback = None
     for attempt in range(MAX_ATTEMPTS):
         key = f"{tid}/implement-{attempt}"
-        event(log, tid, "implement", "run", f"attempt {attempt + 1}: Gemini writes spec, patch, tests")
+        event(log, tid, "implement", "run", f"attempt {attempt + 1}: model writes spec, patch, tests")
         impl = llm.ask(key, prompts.implement(prop, source, context, impl, feedback), "pro")
         event(log, tid, "implement", "ok", f"attempt {attempt + 1} ({llm.model_of(key)})")
         event(log, tid, "verify", "run", "Docker: feature tests before/after patch, full suite")
@@ -370,24 +459,40 @@ def build_task(repo, image, baseline, prop, log):
                              for s in mutation["survivors"]]
             event(log, tid, "mutate", "fail" if problems else "ok",
                   f"{mutation['killed']}/{mutation['total']} bugs caught")
+        distract = None
         if not problems:
-            event(log, tid, "review", "run", "Gemini checks for unstated rules")
+            event(log, tid, "distract", "run", "model writes plausible-wrong implementations")
+            distract = distractor_test(repo, image, f"{tid}/distractors-{attempt}", impl["instruction"],
+                                       impl["edits"], tname, impl["test_file"], facts["f2p"])
+            if distract["total"] >= 2 and (distract["kill_rate"] or 0) < MIN_KILL_RATE:
+                problems += [f"vacuous tests: a wrong implementation passes every feature test "
+                             f"({s}); add a test that fails on it" for s in distract["survivors"]]
+            event(log, tid, "distract", "fail" if problems else "ok",
+                  f"{distract['killed']}/{distract['total']} wrong impls caught")
+        if not problems:
+            event(log, tid, "review", "run", "model checks fairness and over-specification")
             review = llm.ask(f"{tid}/review-{attempt}", prompts.review(impl), "flash")
-            problems += [f"instruction.md does not state a behaviour the tests check: {u}"
-                         for u in review.get("unstated", [])]
+            hidden = review.get("hidden") or review.get("unstated") or []  # "unstated": old cache
+            problems += [f"instruction.md does not state a behaviour the tests check; relax the "
+                         f"test to the stated contract, or add it only if user-facing: {u}"
+                         for u in hidden]
+            problems += [f"instruction.md gives away the implementation; state WHAT the user "
+                         f"observes, not HOW to build it. Remove: {u}"
+                         for u in review.get("over_specified", [])]
             event(log, tid, "review", "fail" if problems else "ok",
-                  f"{len(problems)} unstated rule(s)" if problems else "every tested rule is stated")
+                  f"{len(problems)} fairness/over-spec issue(s)" if problems else "fair and at the right level")
         rec = {"attempt": attempt, "model": llm.model_of(key), "problems": problems,
-               "f2p": len(facts.get("f2p", [])), "mutation": mutation}
+               "f2p": len(facts.get("f2p", [])), "mutation": mutation, "distract": distract}
         (work / f"attempt-{attempt}.json").write_text(json.dumps(rec, indent=1))
         if not problems:
             dest = ROOT / "tasks" / tid
-            package(repo, prop, impl, facts, mutation, llm.model_of(key), dest)
+            package(repo, prop, impl, facts, mutation, llm.model_of(key), dest, distract)
             event(log, tid, "package", "ok", f"tasks/{tid}")
             return {"id": tid, "status": "built", "attempts": attempt + 1, "category": prop["category"],
-                    "f2p": len(facts["f2p"]), "p2p": len(facts["p2p"]), "mutation": mutation}
+                    "f2p": len(facts["f2p"]), "p2p": len(facts["p2p"]), "mutation": mutation,
+                    "distract": distract}
         feedback = "\n".join(problems)
-        event(log, tid, "implement", "retry", f"{len(problems)} problem(s) sent back to Gemini")
+        event(log, tid, "implement", "retry", f"{len(problems)} problem(s) sent back to the model")
     event(log, tid, "package", "fail", f"rejected after {MAX_ATTEMPTS} attempts")
     return {"id": tid, "status": "rejected", "attempts": MAX_ATTEMPTS, "category": prop["category"],
             "last_problems": problems}
@@ -425,12 +530,15 @@ def upstream_check(task_dirs, repo_path, ref="origin/main", log=print):
 
 
 def summary_md(report):
-    rows = ["| Task | Category | Attempts | F2P | P2P | Mutants killed | nop | oracle |",
-            "|---|---|---|---|---|---|---|---|"]
+    rows = ["| Task | Category | Attempts | F2P | P2P | Mutants killed | Wrong-impl caught | nop | oracle | Agent solved | Difficulty |",
+            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for t in report["tasks"]:
-        m, h = t["mutation"], t["harbor"]
+        m, h, s, d = t["mutation"], t["harbor"], t.get("solve"), t.get("distract")
+        solved = f"{s['solved']}/{s['rollouts']}" if s else "—"
+        diff = difficulty_of(s["solve_rate"]) if s else "unmeasured"
+        wrong = f"{d['killed']}/{d['total']}" if d else "—"
         rows.append(f"| {t['id']} | {prompts.CATEGORIES[t['category']][0]} | {t['attempts']} | {t['f2p']} "
-                    f"| {t['p2p']} | {m['killed']}/{m['total']} | {h['nop']} | {h['oracle']} |")
+                    f"| {t['p2p']} | {m['killed']}/{m['total']} | {wrong} | {h['nop']} | {h['oracle']} | {solved} | {diff} |")
     rej = [f"- {r['id']}: " + "; ".join(r.get("last_problems") or [str(r.get("harbor"))])[:300]
            for r in report["rejected"]]
     return (f"# Validation summary\n\nBase: pallets/click {report['base_tag']} `{report['base_commit']}`, "
@@ -438,7 +546,7 @@ def summary_md(report):
             + "\n".join(rows) + "\n\nRejected candidates:\n" + ("\n".join(rej) or "- none") + "\n")
 
 
-def run(repo_path, commit, n, jobs, per_category=1, log=print):
+def run(repo_path, commit, n, jobs, per_category=1, eval_cfg=None, candidates=2, log=print):
     t0 = time.time()
     EVENTS.parent.mkdir(exist_ok=True)
     EVENTS.unlink(missing_ok=True)
@@ -453,8 +561,8 @@ def run(repo_path, commit, n, jobs, per_category=1, log=print):
     baseline = sorted(t for t, v in base.items() if v == "passed")
     event(log, "run", "baseline", "ok", f"{len(baseline)} passing tests")
     api_map, names = analyze(repo)
-    event(log, "run", "propose", "run", "Gemini proposes 2 features x 5 categories")
-    proposals, by_cat = propose(repo, api_map, names)
+    event(log, "run", "propose", "run", "model proposes 2 features x 5 categories")
+    proposals, by_cat = propose(repo, api_map, names, candidates)
     event(log, "run", "propose", "ok", json.dumps([{k: p.get(k) for k in ("id", "category", "title", "rejected")}
                                                    for p in proposals]))
     cats = [c for c in prompts.CATEGORIES if by_cat[c]][:n]
@@ -462,23 +570,78 @@ def run(repo_path, commit, n, jobs, per_category=1, log=print):
     rejected = []
 
     def build_category(c):
-        done = []
+        done, graded = [], []
         for prop in by_cat[c]:
-            if len(done) == per_category:
+            if not eval_cfg and len(done) == per_category:
                 break
             res = build_task(repo, image, baseline, prop, log)
-            if res["status"] == "built":
-                res["harbor"] = validate_task(ROOT / "tasks" / prop["id"], ROOT / "work" / prop["id"] / "harbor", log)
-                if res["harbor"]["valid"]:
-                    done.append(res)
-                    continue
+            if res["status"] != "built":
+                rejected.append(res)
+                continue
+            tdir = ROOT / "tasks" / prop["id"]
+            res["harbor"] = validate_task(tdir, ROOT / "work" / prop["id"] / "harbor", log)
+            if not res["harbor"]["valid"]:
                 res["status"] = "rejected"
-                shutil.rmtree(ROOT / "tasks" / prop["id"], ignore_errors=True)
-            rejected.append(res)
+                shutil.rmtree(tdir, ignore_errors=True)
+                rejected.append(res)
+                continue
+            if not eval_cfg:                       # gate off: behave as before
+                done.append(res)
+                continue
+            event(log, prop["id"], "difficulty", "run",
+                  f"{eval_cfg['agent']} x{eval_cfg['k']} on {len(eval_cfg['models'])} model(s) "
+                  f"(reject if any solves > {eval_cfg['max']})")
+            srs = []
+            for m in eval_cfg["models"]:
+                sr = solve_rate(tdir, ROOT / "work" / prop["id"] / "harbor",
+                                eval_cfg["agent"], m, eval_cfg["k"], log)
+                srs.append(sr)
+                event(log, prop["id"], "difficulty", "ok",
+                      f"{m or eval_cfg['agent']}: solved {sr['solved']}/{sr['rollouts']}, rate {sr['solve_rate']}")
+            rated = [s for s in srs if s["solve_rate"] is not None]
+            # the EASIEST solver sets difficulty: a task any model self-solves is too easy
+            res["solve"] = max(rated, key=lambda s: s["solve_rate"]) if rated else srs[0]
+            res["solve_all"] = srs
+            restamp_difficulty(tdir, res["solve"])
+            r = res["solve"]["solve_rate"]
+            event(log, prop["id"], "difficulty", "ok" if (r is None or r <= eval_cfg["max"]) else "fail",
+                  f"hardest-case rate {r}")
+            graded.append(res)
+            if r is not None and r <= eval_cfg["max"]:
+                break  # hunt-for-hard: a hard-enough task for this category; stop trying more
+        if eval_cfg:
+            # prefer the hardest candidates; reject "too easy" only while harder ones remain,
+            # so a category never drops below the required task count.
+            rate = lambda r: r["solve"]["solve_rate"] if r["solve"]["solve_rate"] is not None else 1.0
+            graded.sort(key=rate)
+            hard = [r for r in graded if rate(r) <= eval_cfg["max"]]
+            done = (hard or graded)[:per_category]
+            for r in graded:
+                if r not in done:
+                    r["status"] = "rejected"
+                    r["last_problems"] = [f"too easy for the difficulty gate: solve rate "
+                                          f"{r['solve']['solve_rate']} > {eval_cfg['max']}"]
+                    shutil.rmtree(ROOT / "tasks" / r["id"], ignore_errors=True)
+                    rejected.append(r)
         return done
 
     with ThreadPoolExecutor(jobs) as ex:
         built = [r for rs in ex.map(build_category, cats) for r in rs]
+    if eval_cfg:
+        graded = [t for t in built if t.get("solve")]
+        agent_eval = {
+            "summary": f"{eval_cfg['agent']} + {','.join(eval_cfg['models'])} on {len(graded)} tasks, "
+                       f"k={eval_cfg['k']}, reject if any model solves > {eval_cfg['max']}",
+            "agent": eval_cfg["agent"], "models": eval_cfg["models"], "k": eval_cfg["k"],
+            "max_solve_rate": eval_cfg["max"],
+            "tasks": {t["id"]: {"solve_rate": t["solve"]["solve_rate"], "solved": t["solve"]["solved"],
+                                "rollouts": t["solve"]["rollouts"],
+                                "difficulty": difficulty_of(t["solve"]["solve_rate"]),
+                                "per_model": {(s["model"] or eval_cfg["agent"]): s["solve_rate"]
+                                              for s in t.get("solve_all", [t["solve"]])}}
+                      for t in graded}}
+        (ROOT / "evidence").mkdir(exist_ok=True)
+        (ROOT / "evidence" / "AGENT_EVAL.json").write_text(json.dumps(agent_eval, indent=1))
     report = {"repo": "pallets/click", "base_commit": repo.commit, "base_tag": repo.tag,
               "baseline_passing": len(baseline), "proposals": proposals, "tasks": built,
               "rejected": rejected, "seconds": round(time.time() - t0)}

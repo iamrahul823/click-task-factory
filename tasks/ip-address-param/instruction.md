@@ -34,3 +34,5 @@ Output: `IPv4Address('192.168.1.1')`
 
 Input: `--ip ::1`
 Output: `IPv6Address('::1')`
+
+Existing tests under `tests/` are part of the grader. The original test files are restored before grading, and every existing test must still pass.

@@ -90,6 +90,23 @@ class Reward(unittest.TestCase):
         self.assertEqual(self.grade({**dict.fromkeys(f2p, "passed"), "o1": "passed"}, f2p, p2p), 0.0)
 
 
+class Failures(unittest.TestCase):
+    """The fair-failure rule: a regression only in a test file the agent edited is UNSTATED."""
+
+    def test_classes(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("cf", ROOT / "scripts" / "classify_failures.py")
+        cf = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cf)
+        log = "REGRESSION tests/test_info_dict.py::test_context\nfail_to_pass 9/9  reward 0.0000\n"
+        self.assertEqual(cf.classify(log, {"test_info_dict.py"})[0], "UNSTATED")
+        self.assertEqual(cf.classify(log, set())[0], "REGRESSION")
+        self.assertEqual(cf.classify("FAIL tests/test_feature_x.py::t\n" + log, {"test_info_dict.py"})[0],
+                         "FEATURE-MISS")
+        self.assertEqual(cf.classify("fail_to_pass 9/9  reward 1.0000", set())[0], "SOLVED")
+        self.assertEqual(cf.classify("TAMPER: x\nreward 0.0000", set())[0], "HARNESS")
+
+
 class Packages(unittest.TestCase):
     """Every committed task folder has the Harbor 0.25 layout and consistent metadata."""
 
@@ -113,6 +130,11 @@ class Packages(unittest.TestCase):
                 self.assertTrue(all(n.startswith("tests/test_feature_") for n in f2p))
                 self.assertGreater(len(json.loads((t / "tests/pass_to_pass.json").read_text())), 2000)
                 self.assertTrue((t / "solution/solution.patch").read_text().startswith("--- a/src/click/"))
+                expected = (t / "tests/integrity.expected").read_text()
+                for arch in ("x86_64", "aarch64"):  # verifies on Intel/AMD and Apple Silicon
+                    self.assertRegex(expected, rf"(?m)^toolchain-{arch} [0-9a-f]{{64}}$")
+                self.assertIn('want "toolchain-$HOSTTYPE"', (t / "tests/test.sh").read_text())
+                self.assertIn(pipeline.GRADER_NOTE, (t / "instruction.md").read_text())
 
     def test_tasks_are_distinct(self):
         insts = {t.name: (t / "instruction.md").read_text() for t in TASKS}

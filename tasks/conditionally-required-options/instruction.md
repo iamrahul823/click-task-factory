@@ -26,3 +26,5 @@ def cli(opt1, opt2):
 - `cli --opt1 foo` -> Error: `Missing option '--opt2'.`
 - `cli --opt1 foo --opt2 bar` -> Output: `opt1=foo opt2=bar`
 - `cli` -> Output: `opt1=None opt2=None`
+
+Existing tests under `tests/` are part of the grader. The original test files are restored before grading, and every existing test must still pass.

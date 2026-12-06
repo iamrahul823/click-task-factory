@@ -11,5 +11,12 @@
    "src/click/core.py:2160: invoke_without_command: bool = False,  ->  invoke_without_command: bool = True,",
    "src/click/core.py:2163: chain: bool = False,  ->  chain: bool = True,"
   ]
+ },
+ "distract": {
+  "total": 0,
+  "killed": 0,
+  "kill_rate": null,
+  "survivors": [],
+  "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/alias-command-group/distractors-1.json"
  }
 }

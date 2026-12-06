@@ -1,0 +1,16 @@
+
+tests/test_feature_layered_command_chain.py:207: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_feature_layered_command_chain.py::test_result_callback_of_source_fires
+1 failed, 2443 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.22s
+PASS tests/test_feature_layered_command_chain.py::test_higher_integer_loses
+PASS tests/test_feature_layered_command_chain.py::test_list_commands_sorted_deduplicated
+PASS tests/test_feature_layered_command_chain.py::test_lower_priority_wins
+PASS tests/test_feature_layered_command_chain.py::test_priority_zero_beats_positive
+PASS tests/test_feature_layered_command_chain.py::test_remove_source_raises_for_unknown_group
+PASS tests/test_feature_layered_command_chain.py::test_remove_source_recomputes_shadow_map
+FAIL tests/test_feature_layered_command_chain.py::test_result_callback_of_source_fires
+PASS tests/test_feature_layered_command_chain.py::test_shadow_map_contains_contested_commands
+PASS tests/test_feature_layered_command_chain.py::test_tie_broken_by_registration_order
+PASS tests/test_feature_layered_command_chain.py::test_unique_command_in_lower_priority_source_reachable
+fail_to_pass 9/10  pass_to_pass broken 0/2434  reward 0.9000

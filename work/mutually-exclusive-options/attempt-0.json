@@ -10,5 +10,6 @@
   "existing test broken by the patch: tests/test_info_dict.py::test_parameter[Option]  "
  ],
  "f2p": 7,
- "mutation": null
+ "mutation": null,
+ "distract": null
 }

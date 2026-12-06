@@ -46,3 +46,5 @@ Examples:
   mycmd --foo
   mycmd --bar value
 ```
+
+Existing tests under `tests/` are part of the grader. The original test files are restored before grading, and every existing test must still pass.

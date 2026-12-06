@@ -10,5 +10,12 @@
   "survivors": [
    "src/click/core.py:1382: if not is_missing and param.is_flag and param.is_bool_flag and val is False:  ->  if not is_missing or param.is_flag and param.is_bool_flag and val is False:"
   ]
+ },
+ "distract": {
+  "total": 0,
+  "killed": 0,
+  "kill_rate": null,
+  "survivors": [],
+  "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/conditionally-required-options/distractors-2.json"
  }
 }

@@ -77,4 +77,4 @@ tests/test_feature_fallback_command_group.py:129: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_feature_fallback_command_group.py::test_fallback_group_unknown_option
 FAILED tests/test_feature_fallback_command_group.py::test_fallback_group_missing_command
-2 failed, 2440 passed, 24 skipped, 31000 deselected, 1 xfailed in 13.40s
+2 failed, 2440 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.74s

@@ -6,5 +6,6 @@
   "feature test fails WITH the patch: tests/test_feature_option_help_groups.py::test_help_option_group  E       AssertionError: assert 'Options:' not in 'Usage:  [OP...ge and exit.' | E | E         'Options:' is contained here: | E           Usage:  [OPTIONS] | E | E           Help Options:"
  ],
  "f2p": 5,
- "mutation": null
+ "mutation": null,
+ "distract": null
 }

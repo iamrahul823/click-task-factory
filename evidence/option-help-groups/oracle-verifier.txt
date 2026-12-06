@@ -2,7 +2,7 @@
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ..................                                                       [100%]
-2441 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.42s
+2441 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.45s
 PASS tests/test_feature_option_help_groups.py::test_help_groups_basic
 PASS tests/test_feature_option_help_groups.py::test_help_groups_empty_string
 PASS tests/test_feature_option_help_groups.py::test_help_groups_only_custom

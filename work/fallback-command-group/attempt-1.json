@@ -10,5 +10,12 @@
   "survivors": [
    "src/click/core.py:2184: if cmd is None and ctx.token_normalize_func is not None:  ->  if cmd is not None and ctx.token_normalize_func is not None:"
   ]
+ },
+ "distract": {
+  "total": 0,
+  "killed": 0,
+  "kill_rate": null,
+  "survivors": [],
+  "skipped": "replay cache miss: /mnt/d/Innodata_hacka/click-task-factory/cache/llm/fallback-command-group/distractors-1.json"
  }
 }

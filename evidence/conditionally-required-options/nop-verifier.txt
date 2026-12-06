@@ -2,7 +2,7 @@ FAILED tests/test_feature_conditionally_required_options.py::test_required_if_bo
 FAILED tests/test_feature_conditionally_required_options.py::test_required_if_envvar
 FAILED tests/test_feature_conditionally_required_options.py::test_required_if_target_has_default
 FAILED tests/test_feature_conditionally_required_options.py::test_required_if_trigger_has_default
-8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.37s
+8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.18s
 FAIL tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_missing
 FAIL tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_provided
 FAIL tests/test_feature_conditionally_required_options.py::test_required_if_envvar

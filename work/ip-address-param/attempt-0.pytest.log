@@ -78,4 +78,4 @@ E         Actual message: "IPv6Address('2001:db8::1') is an IPv6 address, but on
 tests/test_feature_ip_address_param.py:77: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_feature_ip_address_param.py::test_ipaddress_already_parsed_rejected
-1 failed, 2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.72s
+1 failed, 2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 12.42s

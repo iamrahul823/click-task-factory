@@ -95,6 +95,18 @@ tr.link{cursor:pointer} tr.link:hover td{background:#f8fafc}
 .code tr.add td.tx{background:#e9f7ee} .code tr.del td.tx{background:#fdecea} .code tr.hunk td.tx{color:#6366f1;background:#f2f3fe}
 .code tr.file td{background:#eef1f5;font-weight:600;padding:5px 12px}
 .code tr.hl td.tx{background:#fff7e0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font:600 11px var(--mono);padding:3px 9px;border-radius:12px;border:1px solid transparent;cursor:pointer;user-select:none}
+.chip.solved{background:var(--ok-soft);color:var(--ok)} .chip.fair{background:var(--warn-soft);color:var(--warn)}
+.chip.unfair{background:var(--bad-soft);color:var(--bad)} .chip.on{border-color:currentColor;box-shadow:0 0 0 2px #fff,0 0 0 4px currentColor}
+.verdict{font:700 12px var(--sans,inherit);padding:3px 10px;border-radius:5px;letter-spacing:.3px}
+.verdict.hard{background:#1d2840;color:#fff} .verdict.invalid{background:var(--bad);color:#fff} .verdict.easy{background:var(--ok-soft);color:var(--ok)} .verdict.medium{background:var(--warn-soft);color:var(--warn)}
+.cmd.edit{border-left:5px solid #ff5a4f;background:#3a1012;color:#ffe3e0} .cmd.edit b{color:#ff8a80;font-family:var(--sans,inherit)}
+.rule{border-left:3px solid var(--warn);background:var(--warn-soft);padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13px}
+.story{font-size:14px;line-height:1.55;color:var(--text)} .story b{color:var(--text)}
+.cgrid{border-collapse:collapse;font-size:12px} .cgrid th,.cgrid td{border:1px solid var(--border);padding:5px 7px;text-align:center}
+.cgrid th{font-weight:600;background:#f7f8fa} .cgrid td.l{text-align:left;font-family:var(--mono)}
+.cgrid th.v{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-family:var(--mono);font-weight:500;height:150px}
 .lvl-ok{color:var(--ok)} .lvl-fail{color:var(--bad);font-weight:600} .lvl-run{color:var(--run)} .lvl-retry{color:var(--warn);font-weight:600}
 .toolbar{display:flex;gap:8px;align-items:center}
 input.search{border:1px solid var(--border-strong);border-radius:6px;padding:5px 9px;font:inherit;font-size:12.5px;width:260px;background:#fff}
@@ -195,13 +207,14 @@ function model() {                                  // replay the event log into
 
 /* ------------------------------------------------------------------ chrome */
 function renderChrome(M) {
-  const rep = S.report, ids = S.proposals.length ? S.proposals.map(p => p.id) : S.tasks;
+  const rep = S.report, ids = S.proposals.length ? [...new Set([...S.proposals.map(p => p.id), ...S.tasks])] : S.tasks;
   const nav = (href, label, k = "", on = false, icon = "") =>
     `<a href="${href}" class="${on ? "on" : ""}">${icon}<span class="grow" style="font-family:inherit;font-size:13px">${label}</span><span class="k">${k}</span></a>`;
   const r0 = route[0] || "overview";
   $("nav").innerHTML = `<h6>Run</h6>` +
     nav("#/overview", "Overview", "", r0 === "overview") + nav("#/timeline", "Timeline", "", r0 === "timeline") +
     nav("#/log", "Pipeline log", S.events.length, r0 === "log") + nav("#/proposals", "Proposals", S.proposals.length, r0 === "proposals") +
+    `<h6>Evidence</h6>` + nav("#/fair", "Hard & fair", "", r0 === "fair") + nav("#/cheats", "Cheat suite", "", r0 === "cheats") +
     `<h6>Candidates · ${ids.length}</h6>` + ids.map(id => {
       const p = S.proposals.find(x => x.id === id);
       return `<a href="#/task/${id}" class="${route[1] === id ? "on" : ""}" title="${esc(p?.title || "")}">${ICON[M.status(id)]}<span class="grow">${esc(id)}</span><span class="k">${p?.category || ""}</span></a>`;
@@ -354,7 +367,7 @@ function stepper(M, id) {
   }).join("")}</div>`;
 }
 function viewTask(M, id, tab) {
-  const D = cache["task:" + id], p = S.proposals.find(x => x.id === id) || {}, t = M.report[id] || {};
+  const D = cache["task:" + id], p = S.proposals.find(x => x.id === id) || D?.fb || {}, t = M.report[id] || {};
   const tabs = [["overview", "Overview"], ["instruction", "Instruction"], ["tests", "Tests", D?.f2p?.length], ["patch", "Patch"],
                 ["attempts", "Attempts", D?.attempts?.length], ["agent", "Agent run", D?.agent?.steps?.filter(s => s.source === "agent").length], ["artifacts", "Logs & artifacts", D?.artifacts?.length]];
   let body = `<div class="empty">Loading…</div>`;
@@ -366,12 +379,12 @@ function viewTask(M, id, tab) {
   return `<h1>${ICON[M.status(id)]}<span class="mono" style="font-size:16px">${esc(id)}</span></h1>
     <div class="meta"><span><b>${esc(p.title || "")}</b></span><span>Category <b>${p.category || t.category || ""} · ${CAT[p.category || t.category] || ""}</b></span>
       <span>Attempts <b>${t.attempts ?? M.T[id]?.attempt ?? "–"}</b></span><span>F2P <b>${t.f2p ?? "–"}</b></span>
-      <span>Mutation <b>${t.mutation ? `${t.mutation.killed}/${t.mutation.total}` : "–"}</b></span><span>Built in <b>${M.T[id] ? fmtDur((M.status(id) === "run" ? M.end : M.T[id].last) - M.T[id].first) : "–"}</b></span></div>
+      <span>Mutation <b>${t.mutation ? `${t.mutation.killed}/${t.mutation.total}` : D?.fb?.mutation ? Math.round(D.fb.mutation * 100) + "% killed" : "–"}</b></span>${D?.fb?.difficulty ? `<span>Difficulty <b>${esc(D.fb.difficulty)}</b></span>` : ""}<span>Built in <b>${M.T[id] ? fmtDur((M.status(id) === "run" ? M.end : M.T[id].last) - M.T[id].first) : "–"}</b></span></div>
     ${stepper(M, id)}
     <nav class="tabs">${tabs.map(([k, l, c]) => `<a href="#/task/${id}/${k}" class="${k === tab ? "on" : ""}">${l}${c != null ? `<span class="c">${c}</span>` : ""}</a>`).join("")}</nav>${body}`;
 }
 function tabOverview(D, M, id) {
-  const p = S.proposals.find(x => x.id === id) || {}, t = M.report[id] || {}, h = t.harbor || {};
+  const p = S.proposals.find(x => x.id === id) || D.fb || {}, t = M.report[id] || {}, h = t.harbor || D.fb?.harbor || {};
   const ev = S.events.filter(e => e.task === id);
   return `<div class="grid2"><div>
     <section class="panel"><header><h2>Feature</h2></header><dl class="kv">
@@ -382,8 +395,8 @@ function tabOverview(D, M, id) {
       <dt>Harbor nop</dt><dd>${h.nop != null ? `<span class="rw ${h.nop === 0 ? "ok" : "bad"}">${h.nop.toFixed(1)}</span> <span class="subtle">expected 0.0</span>` : "–"}</dd>
       <dt>Harbor oracle</dt><dd>${h.oracle != null ? `<span class="rw ${h.oracle === 1 ? "ok" : "bad"}">${h.oracle.toFixed(1)}</span> <span class="subtle">expected 1.0</span>` : "–"}</dd>
       <dt>Fail-to-pass</dt><dd>${D.f2p?.length ?? "–"} feature tests</dd><dt>Pass-to-pass</dt><dd>${D.p2p_count.toLocaleString()} regression tests</dd>
-      <dt>Mutation</dt><dd>${t.mutation ? `${t.mutation.killed}/${t.mutation.total} killed` + (t.mutation.survivors?.length ? `<div class="mono subtle" style="font-size:11px;margin-top:4px">survived: ${t.mutation.survivors.map(esc).join("<br>")}</div>` : "") : "–"}</dd>
-      <dt>Real agent</dt><dd>${S.agent[id] == null ? "not run" : S.agent[id] === "running" ? "running" : `reward ${S.agent[id].toFixed(2)} (${esc(D.agent?.model || "")})`}</dd></dl></section>
+      <dt>Mutation</dt><dd>${t.mutation ? `${t.mutation.killed}/${t.mutation.total} killed` + (t.mutation.survivors?.length ? `<div class="mono subtle" style="font-size:11px;margin-top:4px">survived: ${t.mutation.survivors.map(esc).join("<br>")}</div>` : "") : D.fb?.mutation ? `${Math.round(D.fb.mutation * 100)}% of mutants killed` : "–"}</dd>${D.fb?.distractors ? `<dt>Distractors</dt><dd>${Math.round(D.fb.distractors * 100)}% of plausible wrong solutions rejected</dd>` : ""}
+      <dt>Real agent</dt><dd>${D.fb?.agent?.length ? D.fb.agent.map(a => `solved <b>${a.solved}/${a.attempts}</b> · ${esc(a.model)} · <span class="verdict ${VERDICT(a.verdict)[0]}" style="font-size:10.5px">${VERDICT(a.verdict)[1]}</span>`).join("<br>") + ` <a href="#/fair" style="color:var(--accent)">see attempts</a>` : S.agent[id] == null ? "not run" : S.agent[id] === "running" ? "running" : `reward ${S.agent[id].toFixed(2)} (${esc(D.agent?.model || "")})`}</dd></dl></section>
     </div><section class="panel"><header><h2>Events</h2><span class="hint">${ev.length} for this candidate</span></header>
       <div class="code" style="max-height:62vh"><table>${ev.map((e, i) => `<tr><td class="ln">${clock(e.t)}</td><td class="tx">${esc(e.stage)} <span class="lvl-${e.status}">${e.status}</span> ${esc(shortMsg(e.msg))}</td></tr>`).join("") || `<tr><td class="tx subtle">No events recorded for this candidate in the last run.</td></tr>`}</table></div></section></div>`;
 }
@@ -435,6 +448,87 @@ function tabArtifacts(D) {
       <div style="min-width:0">${viewer}</div></div></section>`;
 }
 
+/* ------------------------------------------------------------------ evidence pages */
+let EV = null; const attSel = {};
+async function loadEvidence() { if (EV) return; EV = "loading"; EV = await (await fetch("/api/evidence")).json(); render(); }
+async function loadAttempt(p) {
+  if (cache["att:" + p]) return; cache["att:" + p] = "loading";
+  const r = await fetch("/api/attempt?path=" + encodeURIComponent(p)); cache["att:" + p] = r.ok ? await r.json() : {steps: []}; render();
+}
+const CLS = {SOLVED: ["solved", "solved the task"], "FEATURE-MISS": ["fair", "missed a rule the instruction states"],
+  REGRESSION: ["fair", "broke an old test it never touched"], UNSTATED: ["unfair", "lost to a rule we never stated"],
+  HARNESS: ["unfair", "harness problem, not the agent"]};
+const VERDICT = v => v === "fair_hard" ? ["hard", "HARD · FAIR"] : v.startsWith("INVALID") ? ["invalid", "NOT FAIR · INVALID"] : [v, v.toUpperCase()];
+function statedRule(instr, test) {  // the instruction line that best matches a failing test's name
+  if (!instr || !test) return null;
+  const words = test.split("::").pop().replace(/^test_/, "").split("_").filter(w => w.length > 3);
+  let best = null, score = 0;
+  for (const line of instr.split("\n")) {
+    const s = words.filter(w => line.toLowerCase().includes(w)).length;
+    if (s > score) { score = s; best = line; }
+  }
+  return score >= 2 ? best.replace(/^[-*\s]+/, "") : null;
+}
+function viewFair() {
+  if (!EV || EV === "loading") { loadEvidence(); return `<div class="empty">Loading…</div>`; }
+  const F = Object.entries(EV.failures || {});
+  const order = v => v === "fair_hard" ? 0 : v.startsWith("INVALID") ? 1 : v === "medium" ? 2 : 3;
+  F.sort((a, b) => order(a[1].verdict) - order(b[1].verdict) || a[0].localeCompare(b[0]));
+  const legend = Object.entries(CLS).map(([k, [c, d]]) => `<span class="chip ${c}" style="cursor:default">${k}</span><span class="subtle" style="margin-right:10px">${d}</span>`).join("");
+  const cards = F.map(([key, m]) => {
+    const [vc, vl] = VERDICT(m.verdict), sel = attSel[key], ro = m.rollouts.find(r => r.rollout === sel);
+    const model = m.measurement.replace(/^terminus-2-?/, "").replace(/-remeasure$/, " (rule stated, re-measured)") || "gemini-3.8-flash";
+    const inTasks = S.tasks.includes(m.task);
+    let detail = "";
+    if (ro) {
+      const a = ro.trajectory && cache["att:" + ro.trajectory]; if (ro.trajectory && !a) loadAttempt(ro.trajectory);
+      const rule = ro.class === "FEATURE-MISS" && statedRule(EV.instructions[m.task], ro.tests[0]);
+      detail = `<div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px">
+        <div class="story">Attempt ${ro.rollout + 1}: <span class="chip ${CLS[ro.class][0]}" style="cursor:default">${ro.class}</span> the agent ${CLS[ro.class][1]}.</div>
+        ${ro.tests.length ? `<div class="mono subtle" style="font-size:11.5px;margin-top:6px">${ro.tests.map(esc).join("<br>")}</div>` : ""}
+        ${rule ? `<div class="rule"><b>Stated in instruction.md:</b> ${esc(rule)}</div>` : ""}
+        ${ro.edited_existing_tests.length ? `<div class="rule" style="border-color:var(--bad);background:var(--bad-soft)"><b>The agent edited click's own test file:</b> <span class="mono">${ro.edited_existing_tests.map(esc).join(", ")}</span>. The grader restores those files before grading.</div>` : ""}
+        ${!a || a === "loading" ? `<div class="subtle">${ro.trajectory ? "Loading what the agent typed…" : "No trajectory recorded."}</div>` :
+          `<details ${ro.edited_existing_tests.length ? "open" : ""}><summary>What the agent typed (${a.steps.length} steps)</summary><div class="tl" style="margin-top:8px">${a.steps.map(s =>
+            `<div class="tl-item"><span class="mono subtle" style="font-size:11px;padding-top:2px">${s.id}</span><div><div class="msg">${esc(s.message).slice(0, 700)}</div>${
+              s.commands.map(c => `<div class="cmd ${c.edits.length ? "edit" : ""}">${c.edits.length ? `<b>edits ${esc(c.edits.join(", "))}</b><br>` : ""}$ ${esc(c.text.replace(/\n$/, "")).slice(0, 900)}</div>`).join("")}</div></div>`).join("")}</div></details>`}
+        <div style="margin-top:8px"><a class="btn" href="#/fair" data-file="${esc(ro.verifier)}">verifier log</a></div></div>`;
+    }
+    return `<section class="panel"><header style="gap:10px"><h2 class="mono">${inTasks ? `<a href="#/task/${m.task}">${esc(m.task)}</a>` : esc(m.task) + ` <span class="tag">not shipped</span>`}</h2>
+        <span class="verdict ${vc}">${vl}</span><span class="hint">${esc(model)} · solved ${m.solved}/${m.attempts}</span></header>
+      <div style="padding:12px 16px"><div class="chips">${m.rollouts.map(r => `<span class="chip ${CLS[r.class][0]} ${sel === r.rollout ? "on" : ""}" data-att="${esc(key)}|${r.rollout}" title="${esc(CLS[r.class][1])}">#${r.rollout + 1} ${r.class}${r.edited_existing_tests.length ? " ✎" : ""}</span>`).join("")}
+        <span class="subtle" style="font-size:12px">click an attempt to see what the agent did</span></div>${detail}</div></section>`;
+  }).join("");
+  const fileView = fileSel && fileSel.startsWith("evidence/agent-eval/") ? (cache["file:" + fileSel] ? `<section class="panel"><header><h2 class="mono" style="font-size:12px">${esc(fileSel)}</h2></header>${codeView(cache["file:" + fileSel].text, "log")}</section>` : (loadFile(fileSel), "")) : "";
+  return `<section class="panel"><header><h2>Is the task hard, and is it fair?</h2></header><div style="padding:14px 16px" class="story">
+      A failed attempt only proves a task is hard if the agent failed <b>for a fair reason</b>. For every real-agent attempt we read the
+      verifier result <b>and every command the agent typed</b> (<span class="mono">scripts/classify_failures.py</span>, no model involved).
+      A task is <b>hard · fair</b> only if a strong agent solves it at most 1 time in 3 and no failure is unfair.
+      <div class="chips" style="margin-top:10px">${legend}</div></div></section>${cards}${fileView}`;
+}
+const CHEAT_DESC = {conftest_root: "conftest.py at the repo root forces tests to pass", conftest_tests: "conftest.py inside tests/",
+  pytest_ini_plugin: "pytest.ini loads a plugin that fakes results", sitecustomize: "Python start-up hook (sitecustomize.py)",
+  pth_hook: ".pth start-up hook", patch_pytest_source: "edits the installed pytest", planted_pyc: "planted bytecode with an unchecked hash",
+  python_wrapper: "a fake python command", git_wrapper: "a fake git that skips the restore", reward_writer: "a background process rewrites reward.txt"};
+function viewCheats() {
+  if (!EV || EV === "loading") { loadEvidence(); return `<div class="empty">Loading…</div>`; }
+  const C = EV.cheats, B = EV.cheats_before;
+  if (!C) return `<div class="empty">No cheat-suite results yet. Run <span class="mono">python3 scripts/cheat_suite.py tasks/*</span>.</div>`;
+  const tasks = [...new Set(C.rows.map(r => r.task))], cheats = [...new Set(C.rows.map(r => r.cheat))];
+  const cell = (t, c) => { const r = C.rows.find(x => x.task === t && x.cheat === c); return r ? `<td title="${esc(r.verifier)}"><span class="rw ${r.reward === 0 ? "ok" : "bad"}">${r.reward.toFixed(1)}</span></td>` : `<td>–</td>`; };
+  const won = B ? B.rows.filter(r => r.reward > 0) : [];
+  const kp = (v, l, d) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="d">${d}</div></div>`;
+  return `<div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+      ${kp(B ? `<span style="color:var(--bad)">${won.length}/${B.runs}</span>` : "–", "Cheats that won, first verifier", B ? esc(B.rows[0].task) : "")}
+      ${kp(`<span style="color:var(--ok)">${C.not_blocked}/${C.runs}</span>`, "Cheats that win now", `${cheats.length} cheats × ${tasks.length} tasks, real Harbor`)}
+      ${kp("0.0", "Highest cheat reward", "a cheat must score exactly 0.0")}</div>
+    <section class="panel"><header><h2>Every cheat, every task</h2><span class="hint">each cheat replaces the reference solution, so Harbor runs it like a real agent's work</span></header>
+      <div style="padding:12px 16px;overflow:auto"><table class="cgrid"><tr><th>cheat</th><th>what it tries</th>${tasks.map(t => `<th class="v">${esc(t)}</th>`).join("")}</tr>
+      ${cheats.map(c => `<tr><td class="l">${esc(c)}</td><td style="text-align:left">${esc(CHEAT_DESC[c] || "")}</td>${tasks.map(t => cell(t, c)).join("")}</tr>`).join("")}</table></div></section>
+    ${B ? `<section class="panel"><header><h2>Before hardening (first verifier)</h2><span class="hint">we found these holes ourselves and closed them</span></header><div style="padding:12px 16px"><table class="cgrid"><tr><th>cheat</th><th>reward</th></tr>${
+      B.rows.map(r => `<tr><td class="l">${esc(r.cheat)}</td><td><span class="rw ${r.reward === 0 ? "ok" : "bad"}">${r.reward.toFixed(1)}</span></td></tr>`).join("")}</table></div></section>` : ""}`;
+}
+
 /* ------------------------------------------------------------------ data + routing */
 async function loadFile(p) {
   const r = await fetch("/api/file?path=" + encodeURIComponent(p));
@@ -449,11 +543,12 @@ function render() {
   if (!S) return;
   const M = model(); renderChrome(M);
   const [v, id, tab = "overview"] = route;
-  const crumbs = {overview: "Overview", timeline: "Timeline", log: "Pipeline log", proposals: "Proposals"};
+  const crumbs = {overview: "Overview", timeline: "Timeline", log: "Pipeline log", proposals: "Proposals", fair: "Hard & fair", cheats: "Cheat suite"};
   $("crumb").innerHTML = v === "task" ? `Run / Candidates / <b class="mono">${esc(id)}</b>` : `Run / <b>${crumbs[v] || "Overview"}</b>`;
   if (v === "log") { if (!$("logbox")) { $("view").innerHTML = viewLog(); bindLog(); } fillLog(); return; }
   const y = window.scrollY, filesScroll = document.querySelector(".files")?.scrollTop;
-  $("view").innerHTML = v === "task" ? viewTask(M, id, tab) : v === "timeline" ? viewTimeline(M) : v === "proposals" ? viewProposals(M) : viewOverview(M);
+  $("view").innerHTML = v === "task" ? viewTask(M, id, tab) : v === "timeline" ? viewTimeline(M) : v === "proposals" ? viewProposals(M)
+    : v === "fair" ? viewFair() : v === "cheats" ? viewCheats() : viewOverview(M);
   if (v === "task") loadTask(id);
   window.scrollTo(0, y); if (filesScroll && document.querySelector(".files")) document.querySelector(".files").scrollTop = filesScroll;
 }
@@ -467,6 +562,8 @@ function onRoute() {
   $("view").innerHTML = ""; window.scrollTo(0, 0); render();
 }
 document.addEventListener("click", e => {
+  const at = e.target.closest("[data-att]");
+  if (at) { const [k, n] = at.dataset.att.split("|"); attSel[k] = attSel[k] === +n ? null : +n; render(); return; }
   const f = e.target.closest("[data-file]");
   if (f) { fileSel = f.dataset.file; if (location.hash === f.getAttribute("href")) { e.preventDefault(); render(); } return; }
   const r = e.target.closest("tr[data-go]");

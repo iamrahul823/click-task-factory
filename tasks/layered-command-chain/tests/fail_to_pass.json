@@ -1,0 +1,12 @@
+[
+ "tests/test_feature_layered_command_chain.py::test_higher_integer_loses",
+ "tests/test_feature_layered_command_chain.py::test_list_commands_sorted_deduplicated",
+ "tests/test_feature_layered_command_chain.py::test_lower_priority_wins",
+ "tests/test_feature_layered_command_chain.py::test_priority_zero_beats_positive",
+ "tests/test_feature_layered_command_chain.py::test_remove_source_raises_for_unknown_group",
+ "tests/test_feature_layered_command_chain.py::test_remove_source_recomputes_shadow_map",
+ "tests/test_feature_layered_command_chain.py::test_result_callback_of_source_fires",
+ "tests/test_feature_layered_command_chain.py::test_shadow_map_contains_contested_commands",
+ "tests/test_feature_layered_command_chain.py::test_tie_broken_by_registration_order",
+ "tests/test_feature_layered_command_chain.py::test_unique_command_in_lower_priority_source_reachable"
+]

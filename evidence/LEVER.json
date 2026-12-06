@@ -1,0 +1,63 @@
+{
+  "coupling_target": "to_info_dict() exact-dict assertions in test_info_dict.py",
+  "hypothesis": "features adding metadata to Option/Context are hard because agents idiomatically add to to_info_dict()",
+  "candidates": [
+    {
+      "id": "option-help-extra",
+      "category": "D",
+      "solve_rate": 1.0,
+      "solved": 3,
+      "k": 3,
+      "label": "easy",
+      "failure_classes": [
+        "SOLVED",
+        "SOLVED",
+        "SOLVED"
+      ]
+    },
+    {
+      "id": "option-category",
+      "category": "D",
+      "solve_rate": 0.667,
+      "solved": 2,
+      "k": 3,
+      "label": "medium",
+      "failure_classes": [
+        "SOLVED",
+        "SOLVED",
+        "REGRESSION:to_info_dict"
+      ]
+    },
+    {
+      "id": "context-resilience-mode",
+      "category": "E",
+      "solve_rate": 1.0,
+      "solved": 3,
+      "k": 3,
+      "label": "easy",
+      "failure_classes": [
+        "SOLVED",
+        "SOLVED",
+        "SOLVED"
+      ]
+    },
+    {
+      "id": "option-confirmation-value",
+      "category": "C",
+      "solve_rate": 1.0,
+      "solved": 3,
+      "k": 3,
+      "label": "easy",
+      "failure_classes": [
+        "SOLVED",
+        "SOLVED",
+        "SOLVED"
+      ]
+    }
+  ],
+  "summary": {
+    "total_candidates": 4,
+    "hard_tasks": 0,
+    "note": "Earlier hunt without coupling lever: 1 hard of 3 candidates (param-requires-constraint). Coupling hunt: 0 hard of 4 candidates."
+  }
+}

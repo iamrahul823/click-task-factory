@@ -6,5 +6,6 @@
   "feature test fails WITH the patch: tests/test_feature_fallback_command_group.py::test_fallback_group_unknown_option  E       assert 'No such option: --unknown' in \"Usage: cli [OPTIONS] COMMAND [ARGS]...\\nTry 'cli --help' for help.\\n\\nError: No such option '--unknown'.\\n\" | E        +  where \"Usage: cli [OPTIONS] COMMAND [ARGS]...\\nTry 'cli --help' for help.\\n\\nError: No such option '--unknown'.\\n\" = <Result SystemExit(2)>.output"
  ],
  "f2p": 6,
- "mutation": null
+ "mutation": null,
+ "distract": null
 }

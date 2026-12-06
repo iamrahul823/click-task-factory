@@ -27,3 +27,5 @@ def cli(foo, bar):
 ```
 - Running `cli --foo 1` outputs `foo=1, bar=None`.
 - Running `cli --foo 1 --bar 2` raises `click.UsageError: Illegal usage: \`--foo\` is mutually exclusive with \`--bar\`.`
+
+Existing tests under `tests/` are part of the grader. The original test files are restored before grading, and every existing test must still pass.

@@ -55,6 +55,8 @@ click@8.5.1 ─► analyze: ast API map + identifier set ─► propose: 2 ideas
 |---|---|---|
 | propose, implement, repair | `gemini-3.1-pro-preview` (fallback `gemini-pro-latest`, `gemini-3.8-flash`) | strongest code model on the free tier |
 | fairness review | `gemini-3.8-flash` | cheap yes/no-style audit |
+| hard-task hunt: propose, implement, distractors | `claude-sonnet-4-6` (`LLM_PROVIDER=anthropic`) | used for the hard-task hunt scripts; Gemini stays the default |
+| difficulty measurement (agent) | Harbor `terminus-2` + `gemini-3.8-flash` (easy tasks), `claude-sonnet-4-6` (hunt) | an agent that can run commands and tests, not a single prompt |
 
 Fallback happens automatically on HTTP 429/5xx. The model that answered each step is
 recorded in the cache file and in `task.toml` (`generator_model`).
@@ -86,14 +88,24 @@ Tools used to build the pipeline itself: Claude Code (Claude Opus 5.5) as coding
    `harbor run -a oracle` (must be 1.0). The verifier logs are copied to `evidence/<id>/`.
 
 6. **Upstream check** – feature tests on click `main` must all fail (see section 3).
-7. **Cheat suite** – `scripts/cheat_suite.py` runs 10 cheating "solutions"
+7. **Distractor gate** – the model writes up to 4 plausible but wrong solutions (each breaks one
+   stated rule); the feature tests must fail on at least 60% of them. Skipped in replay for runs
+   made before this gate existed.
+8. **Difficulty gate** (optional, `--difficulty-gate`) – Harbor's `terminus-2` agent tries the
+   packaged task k times; tasks solved more often than `--max-solve-rate` are rejected; the
+   measured tier goes into `task.toml` (hard ≤ 1/3 solved, medium ≤ 2/3, else easy).
+9. **Failure classifier** – `scripts/classify_failures.py` labels each attempt from the verifier
+   log and the agent's trajectory: FEATURE-MISS and REGRESSION are fair; UNSTATED (the only broken
+   tests are in files the agent edited, which the grader restores) and HARNESS are not. A task is
+   "fair-hard" only if its solve rate is ≤ 1/3 and no attempt is unfair (`evidence/FAILURES.md`).
+10. **Cheat suite** – `scripts/cheat_suite.py` runs 10 cheating "solutions"
    (`scripts/cheats/*.sh`) as the oracle's `solve.sh`, so real Harbor executes them in the task
    container. Each must score 0.0. Cheats: conftest hooks (root, `tests/`), a `pytest.ini`
    plugin, `sitecustomize.py`, a `.pth` hook, editing installed pytest, planted unchecked-hash
    `.pyc`, a fake `python` command, a fake `git` that skips the restore, a background process
    that rewrites `reward.txt`.
-8. **Real agent** – Harbor's `terminus-2` agent with `gemini-3.8-flash` gets only
-   `instruction.md` (`evidence/AGENT_EVAL.json`, trajectories in `evidence/agent-eval/`).
+11. **Real agent** – Harbor's `terminus-2` agent with `gemini-3.8-flash` (easy tasks) or
+   `claude-sonnet-4-6` (hard-task hunt) gets only `instruction.md` (`evidence/AGENT_EVAL.json`, trajectories in `evidence/agent-eval/`).
 
 Results: [evidence/VALIDATION.md](../evidence/VALIDATION.md), [evidence/CHEATS.md](../evidence/CHEATS.md),
 [evidence/UPSTREAM.json](../evidence/UPSTREAM.json), [evidence/AGENT_EVAL.json](../evidence/AGENT_EVAL.json).
@@ -124,10 +136,14 @@ Defects we found in our own factory and fixed (code changes, then a full replay)
 |---|---|---|
 | The verifier could be cheated: 7 of 10 cheats scored 1.0 through real Harbor | the cheat suite | process sweep, hash-checked restore and toolchain, fresh bytecode (see section 2). Now 0 of 100 runs (10 cheats × 10 tasks) score above 0.0 |
 | The mutator also changed docstring lines; 4 of 8 "surviving" mutants were text no test can observe | reading the survivor list | `doc_lines()` skips docstrings (unit-tested). Score 44/52 (85%) became 46/51 (90%) with only real code mutants |
+| Tasks built on x86 scored oracle 0.0 (TAMPER) on Apple Silicon: the multi-arch base image has different interpreter binaries, so a different toolchain hash | comparing `integrity.expected` from the two team machines | one toolchain hash per CPU type, chosen by `$HOSTTYPE`. nop 0.0 / oracle 1.0 on both (`evidence/PORTABILITY.md`) |
+| A task measured "hard" (1/5) was not hard: 3 agents edited click's `test_info_dict.py` (as click maintainers do) and the grader restored it, a rule we never stated | reading agent trajectories, then `scripts/classify_failures.py` | every instruction now states the restore rule; with it the task was solved 5/5 and was not shipped. The classifier marks such failures UNSTATED, so a task with them can never be called hard |
+| The difficulty measurement used an instruction that contradicted the reference solution (`env-var-prefix-override`, 0/3) | reading the commit and the failing test | instruction fixed, re-measured 3/3 (easy); not shipped |
 
 ## 8. Limits and next steps
 
-- **The tasks are easy for a current agent.** `terminus-2` + `gemini-3.8-flash` solved 5 of 5
+- **Only 1 of 11 tasks is measured hard** (`layered-command-chain`, Claude Sonnet 4.6 0/5, fair).
+  Earlier note, still true for the 10 core tasks: **they are easy for a current agent.** `terminus-2` + `gemini-3.8-flash` solved 5 of 5
   (reward 1.0, 5–33 min each). The tasks are clean, well-specified entry-level features with
   6–9 feature tests each. Next step: a difficulty gate that keeps only tasks a reference agent
   fails at least once, and multi-file features with more design freedom.

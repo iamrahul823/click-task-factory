@@ -1,0 +1,46 @@
+{
+  "method": "static analysis of click/tests/*.py for exact-equality assertions on method return values",
+  "click_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "note": "Exact-equality assertions on to_info_dict() mean any extra key fails the test; this is the fragility count we used to identify coupling targets",
+  "coupling_targets": {
+    "Parameter.to_info_dict": {
+      "exact_equality_test_cases": 15,
+      "test_files": ["test_info_dict.py"],
+      "test_functions": ["test_parameter[Option]", "test_parameter[Flag Option]", "test_parameter[Argument]", "test_parameter[*ParamType]x12"],
+      "note": "Assert full dict equality: any extra key added by an agent breaks these tests. Options: name,param_type_name,opts,secondary_opts,type,required,nargs,multiple,default,envvar,help + Option subclass adds: prompt,is_flag,flag_value,count,hidden"
+    },
+    "Command.to_info_dict": {
+      "exact_equality_test_cases": 3,
+      "test_files": ["test_info_dict.py"],
+      "test_functions": ["test_command[Command]", "test_command[Group]", "test_command[Nested Group]"],
+      "note": "Assert full dict equality. Fields: name,params,help,epilog,short_help,hidden,deprecated. Group also adds: commands,chain."
+    },
+    "Context.to_info_dict": {
+      "exact_equality_test_cases": 1,
+      "test_files": ["test_info_dict.py"],
+      "test_functions": ["test_context"],
+      "note": "Assert full dict equality: command,info_name,allow_extra_args,allow_interspersed_args,ignore_unknown_options,auto_envvar_prefix"
+    },
+    "Option.get_help_record": {
+      "exact_equality_test_cases": 42,
+      "test_files": ["test_arguments.py", "test_options.py"],
+      "test_functions": ["test_*_help_record (parametrized)"],
+      "note": "Returns (declaration, help_text) tuple; many tests assert the exact tuple. Any change to formatting breaks them."
+    }
+  },
+  "strategy": "Design feature tasks where the oracle adds a new attribute to Option/Argument/Command but does NOT expose it in to_info_dict(). The instruction never mentions to_info_dict. Agents following click idioms (IntRange, FloatRange, Choice all expose constructor params via to_info_dict) will add the field, breaking test_info_dict.py::test_parameter/test_command/test_context.",
+  "empirical_evidence": {
+    "param-requires-constraint": "3/4 failures (rollouts 1,2,3): agents added `requires` to Option.to_info_dict(); 6 test_info_dict.py tests broke. 1 failure (rollout 0): MISSED-STATED-RULE (reported only first missing dep). 1 solve (rollout 4). Rate=0.20, label=hard.",
+    "env-var-prefix-override": "3/3 rollouts: agents added `env_var_prefix_overrides` to Context.to_info_dict(); test_context broke (this was an instruction bug — a rule directed agents to add it; rule removed but difficulty now uncertain, re-measure needed)."
+  },
+  "coupling_hunt_results": {
+    "note": "Four new proposals designed to trigger the to_info_dict coupling trap. Each instruction included 'No change to to_info_dict() needed'. Results: 0/4 hard.",
+    "candidates": {
+      "option-help-extra": {"label": "easy", "solve_rate": 1.0, "coupling_fires": "0/3 (display param, agents did not add to to_info_dict)"},
+      "option-category": {"label": "medium", "solve_rate": 0.667, "coupling_fires": "1/3 (rollout 2: agent added `category` to Command.to_info_dict despite instruction; broke 6 tests)"},
+      "context-resilience-mode": {"label": "easy", "solve_rate": 1.0, "coupling_fires": "0/3 (complex implementation — agents focused on parsing flow, not to_info_dict)"},
+      "option-confirmation-value": {"label": "easy", "solve_rate": 1.0, "coupling_fires": "0/3 (confirmation_prompt not in to_info_dict; no idiomatic parallel)"}
+    }
+  },
+  "lever_conclusion": "The coupling trap fires inconsistently across proposals (1/12 rollouts total in this hunt). The trap works reliably only when: (a) the new attribute directly parallels an EXISTING to_info_dict() entry (e.g., `requires` parallels `default`/`envvar` in Parameter.to_info_dict), AND (b) the feature is behavioral rather than display/cosmetic. The original hard tasks (param-requires-constraint, layered-command-chain) are hard for compounding reasons beyond the coupling trap — rule interaction and implementation complexity. The coupling lever alone is insufficient to reliably manufacture hard tasks from new proposals."
+}

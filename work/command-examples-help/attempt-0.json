@@ -9,5 +9,6 @@
   "existing test broken by the patch: tests/test_info_dict.py::test_context  E       AssertionError: assert {'allow_extra...ne, ...}, ...} == {'allow_extra...se, ...}, ...} | E | E         Omitting 5 identical items, use -vv to show | E         Differing items: | E         {'command': {'deprecated': False, 'epilog': None, 'examples': [], 'help': None, ...}} != {'command': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}} | E         Use -v to get more diff"
  ],
  "f2p": 6,
- "mutation": null
+ "mutation": null,
+ "distract": null
 }

@@ -2,7 +2,7 @@ FAILED tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive
 FAILED tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_multiple
 FAILED tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_to_info_dict
 FAILED tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_resilient_parsing
-7 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.99s
+7 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.29s
 FAIL tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_default_ignored
 FAIL tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_multiple
 FAIL tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_options_failure

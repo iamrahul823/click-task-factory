@@ -1,0 +1,270 @@
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -10,6 +10,8 @@
+ from .core import Argument as Argument
+ from .core import Command as Command
+ from .core import CommandCollection as CommandCollection
++from .core import CommandSourceEntry as CommandSourceEntry
++from .core import PriorityCommandCollection as PriorityCommandCollection
+ from .core import Context as Context
+ from .core import Group as Group
+ from .core import Option as Option
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2138,6 +2138,30 @@
+     """
+ 
+ 
++class CommandSourceEntry:
++    """Holds a source group and its integer priority for use in
++    :class:`PriorityCommandCollection`.
++
++    :param group: The source :class:`Group`.
++    :param priority: Integer priority; lower value means higher precedence.
++    :param registration_order: Internal tie-breaking index (set by
++        :class:`PriorityCommandCollection`).
++    """
++
++    def __init__(self, group: Group, priority: int, registration_order: int = 0) -> None:
++        #: The source group.
++        self.group = group
++        #: Integer priority; lower value = higher precedence.
++        self.priority = priority
++        #: Registration order used to break ties when priorities are equal.
++        self.registration_order = registration_order
++
++    def __repr__(self) -> str:
++        return (
++            f"CommandSourceEntry(group={self.group!r}, priority={self.priority!r})"
++        )
++
++
+ class CommandCollection(Group):
+     """A :class:`Group` that looks up subcommands on other groups. If a command
+     is not found on this group, each registered source is checked in order.
+@@ -2194,6 +2218,225 @@
+             rv.update(source.list_commands(ctx))
+ 
+         return sorted(rv)
++
++
++class PriorityCommandCollection(CommandCollection):
++    """A :class:`CommandCollection` that assigns an integer priority to each
++    source group. When the same command name exists in multiple sources the
++    source with the **lowest** priority integer wins (like CSS ``z-index``).
++    Ties in priority are broken by registration order (first registered wins).
++
++    :param name: The name of the group command.
++    :param sources: An iterable of ``(group, priority)`` pairs.
++    :param kwargs: Other arguments passed to :class:`CommandCollection`.
++
++    .. code-block:: python
++
++        pcc = click.PriorityCommandCollection(
++            name="cli",
++            sources=[(group_a, 1), (group_b, 2)],
++        )
++    """
++
++    def __init__(
++        self,
++        name: str | None = None,
++        sources: cabc.Iterable[tuple[Group, int]] | None = None,
++        **kwargs: t.Any,
++    ) -> None:
++        # Pass no sources to the parent; we manage them ourselves.
++        super().__init__(name, sources=None, **kwargs)
++        #: Ordered list of :class:`CommandSourceEntry` objects.
++        self._source_entries: list[CommandSourceEntry] = []
++        self._registration_counter: int = 0
++        self._shadow_map: dict[str, CommandSourceEntry] | None = None
++
++        if sources is not None:
++            for group, priority in sources:
++                self.add_source(group, priority)  # type: ignore[override]
++
++    # ------------------------------------------------------------------
++    # Source management
++    # ------------------------------------------------------------------
++
++    def add_source(self, group: Group, priority: int) -> None:  # type: ignore[override]
++        """Add a source group with an explicit integer priority.
++
++        :param group: The :class:`Group` to add as a source.
++        :param priority: Integer priority; lower value = higher precedence.
++        """
++        entry = CommandSourceEntry(
++            group=group,
++            priority=priority,
++            registration_order=self._registration_counter,
++        )
++        self._registration_counter += 1
++        self._source_entries.append(entry)
++        # Keep the parent's ``sources`` list in sync so inherited helpers work.
++        self.sources.append(group)
++        # Invalidate cached shadow map.
++        self._shadow_map = None
++
++    def remove_source(self, group: Group) -> None:
++        """Remove a previously registered source group.
++
++        :param group: The :class:`Group` to remove.
++        :raises ValueError: If *group* is not registered.
++        """
++        for entry in self._source_entries:
++            if entry.group is group:
++                self._source_entries.remove(entry)
++                self.sources.remove(group)
++                self._shadow_map = None
++                return
++        raise ValueError(f"{group!r} is not a registered source.")
++
++    # ------------------------------------------------------------------
++    # Priority helpers
++    # ------------------------------------------------------------------
++
++    def _sort_key(self, entry: CommandSourceEntry) -> tuple[int, int]:
++        """Return a sort key so that lower priority integer and earlier
++        registration both sort first.
++        """
++        return (entry.priority, entry.registration_order)
++
++    def _winning_entry_for(self, cmd_name: str, ctx: Context) -> CommandSourceEntry | None:
++        """Return the :class:`CommandSourceEntry` whose group owns *cmd_name*
++        according to the priority rules, or ``None`` if no source has it.
++        """
++        candidates: list[CommandSourceEntry] = []
++        for entry in self._source_entries:
++            if entry.group.get_command(ctx, cmd_name) is not None:
++                candidates.append(entry)
++        if not candidates:
++            return None
++        return min(candidates, key=self._sort_key)
++
++    # ------------------------------------------------------------------
++    # shadow_map property
++    # ------------------------------------------------------------------
++
++    @property
++    def shadow_map(self) -> dict[str, CommandSourceEntry]:
++        """A mapping from shadowed command names to the winning
++        :class:`CommandSourceEntry`.
++
++        A command is considered *shadowed* when it appears in more than one
++        registered source. The winning entry is the one with the lowest
++        priority integer (ties broken by registration order).
++
++        The map is recomputed lazily and invalidated whenever sources are
++        added or removed.
++        """
++        if self._shadow_map is not None:
++            return self._shadow_map
++
++        # Build a fake context-free view: collect all command names per entry.
++        # We need a Context to call list_commands / get_command, but shadow_map
++        # is a property that may be accessed outside of an invocation. Build a
++        # minimal context on-the-fly.
++        from .globals import get_current_context
++
++        try:
++            ctx: Context | None = get_current_context()
++        except RuntimeError:
++            ctx = None
++
++        # Count how many entries expose each command name.
++        name_to_entries: dict[str, list[CommandSourceEntry]] = {}
++        for entry in self._source_entries:
++            if ctx is not None:
++                names = entry.group.list_commands(ctx)
++            else:
++                # Fall back to a temporary context.
++                tmp_ctx = Context(entry.group)
++                names = entry.group.list_commands(tmp_ctx)
++            for name in names:
++                name_to_entries.setdefault(name, []).append(entry)
++
++        result: dict[str, CommandSourceEntry] = {}
++        for name, entries in name_to_entries.items():
++            if len(entries) > 1:
++                winner = min(entries, key=self._sort_key)
++                result[name] = winner
++
++        self._shadow_map = result
++        return self._shadow_map
++
++    # ------------------------------------------------------------------
++    # CommandCollection overrides
++    # ------------------------------------------------------------------
++
++    def get_command(self, ctx: Context, cmd_name: str) -> Command | None:
++        # Check commands registered directly on this collection first.
++        rv = Group.get_command(self, ctx, cmd_name)
++        if rv is not None:
++            return rv
++
++        winning = self._winning_entry_for(cmd_name, ctx)
++        if winning is None:
++            return None
++
++        cmd = winning.group.get_command(ctx, cmd_name)
++        if cmd is not None and self.chain:
++            _check_nested_chain(self, cmd_name, cmd)
++        return cmd
++
++    def list_commands(self, ctx: Context) -> list[str]:
++        rv: set[str] = set(Group.list_commands(self, ctx))
++        for entry in self._source_entries:
++            rv.update(entry.group.list_commands(ctx))
++        return sorted(rv)
++
++    def invoke(self, ctx: Context) -> t.Any:
++        """Invoke the resolved command inside its **source group's** context
++        so that the source group's ``result_callback`` fires correctly.
++        """
++        # Resolve the subcommand name from protected args.
++        if not ctx._protected_args and not self.invoke_without_command:
++            ctx.fail(_("Missing command."))
++
++        if not ctx._protected_args:
++            # invoke_without_command path – delegate to parent.
++            return super().invoke(ctx)
++
++        cmd_name_raw = ctx._protected_args[0]
++        from .utils import make_str
++        cmd_name = make_str(cmd_name_raw)
++
++        # Normalise if needed.
++        if ctx.token_normalize_func is not None:
++            cmd_name = ctx.token_normalize_func(cmd_name)
++
++        # Find the winning entry so we can use its group's context.
++        winning = self._winning_entry_for(cmd_name, ctx)
++
++        if winning is None:
++            # Fall back to the standard Group.invoke path (handles errors).
++            return super().invoke(ctx)
++
++        # Invoke via the source group so its result_callback fires.
++        source_group = winning.group
++
++        def _process_result(value: t.Any) -> t.Any:
++            if source_group._result_callback is not None:
++                value = ctx.invoke(source_group._result_callback, value, **ctx.params)
++            return value
++
++        args = [*ctx._protected_args, *ctx.args]
++        ctx.args = []
++        ctx._protected_args = []
++
++        with ctx:
++            cmd_name_resolved, cmd, args = self.resolve_command(ctx, args)
++            assert cmd is not None
++            ctx.invoked_subcommand = cmd_name_resolved
++            # Invoke the collection's own callback (if any).
++            Command.invoke(self, ctx)
++            sub_ctx = cmd.make_context(cmd_name_resolved, args, parent=ctx)
++            with sub_ctx:
++                return _process_result(sub_ctx.command.invoke(sub_ctx))
+ 
+ 
+ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:

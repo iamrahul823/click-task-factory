@@ -2,7 +2,7 @@
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...................                                                      [100%]
-2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.81s
+2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.60s
 PASS tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_missing
 PASS tests/test_feature_conditionally_required_options.py::test_required_if_bool_flag_provided
 PASS tests/test_feature_conditionally_required_options.py::test_required_if_envvar

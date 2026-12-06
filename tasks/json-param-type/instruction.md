@@ -35,3 +35,5 @@ def cli(data):
 # Try 'cli --help' for help.
 # Error: Invalid value for '--data': 'invalid' is not a valid JSON string.
 ```
+
+Existing tests under `tests/` are part of the grader. The original test files are restored before grading, and every existing test must still pass.

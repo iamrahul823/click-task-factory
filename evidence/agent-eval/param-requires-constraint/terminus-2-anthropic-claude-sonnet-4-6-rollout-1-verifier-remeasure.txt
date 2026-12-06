@@ -1,0 +1,17 @@
+1.0000
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.....................                                                    [100%]
+2444 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.53s
+PASS tests/test_feature_param_requires_constraint.py::test_requires_circular_both_supplied
+PASS tests/test_feature_param_requires_constraint.py::test_requires_circular_only_one_supplied
+PASS tests/test_feature_param_requires_constraint.py::test_requires_default_does_not_satisfy_constraint
+PASS tests/test_feature_param_requires_constraint.py::test_requires_exception_is_usage_error
+PASS tests/test_feature_param_requires_constraint.py::test_requires_fires_for_envvar_source
+PASS tests/test_feature_param_requires_constraint.py::test_requires_fires_when_dependency_missing
+PASS tests/test_feature_param_requires_constraint.py::test_requires_help_text_annotation
+PASS tests/test_feature_param_requires_constraint.py::test_requires_multiple_deps_all_missing
+PASS tests/test_feature_param_requires_constraint.py::test_requires_not_checked_when_option_absent
+PASS tests/test_feature_param_requires_constraint.py::test_requires_passes_when_all_deps_supplied
+fail_to_pass 10/10  pass_to_pass broken 0/2434  reward 1.0000

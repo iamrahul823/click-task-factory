@@ -2,7 +2,7 @@ FAILED tests/test_feature_fallback_command_group.py::test_fallback_group_invalid
 FAILED tests/test_feature_fallback_command_group.py::test_fallback_group_help_option
 FAILED tests/test_feature_fallback_command_group.py::test_fallback_group_unknown_option
 FAILED tests/test_feature_fallback_command_group.py::test_fallback_group_missing_command
-8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.64s
+8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.76s
 FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_help_option
 FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_invalid_fallback_command
 FAIL tests/test_feature_fallback_command_group.py::test_fallback_group_known_command

@@ -1,185 +1,206 @@
-{"t": 1796488471.9, "task": "run", "stage": "baseline", "status": "run", "msg": "click 8.5.1 @ cf19179e8e2fd54c601378cec9e0d21bb12b6fb1: build image, run suite"}
-{"t": 1796488482.5, "task": "run", "stage": "baseline", "status": "ok", "msg": "2434 passing tests"}
-{"t": 1796488484.0, "task": "run", "stage": "propose", "status": "run", "msg": "Gemini proposes 2 features x 5 categories"}
-{"t": 1796488485.6, "task": "run", "stage": "propose", "status": "ok", "msg": "[{\"id\": \"ip-address-param\", \"category\": \"A\", \"title\": \"IP address parameter type\", \"rejected\": null}, {\"id\": \"json-param-type\", \"category\": \"A\", \"title\": \"JSON parameter type\", \"rejected\": null}, {\"id\": \"alias-command-group\", \"category\": \"B\", \"title\": \"Command group with aliases\", \"rejected\": null}, {\"id\": \"fallback-command-group\", \"category\": \"B\", \"title\": \"Command group with a fallback command\", \"rejected\": null}, {\"id\": \"mutually-exclusive-options\", \"category\": \"C\", \"title\": \"Mutually exclusive options\", \"rejected\": null}, {\"id\": \"conditionally-required-options\", \"category\": \"C\", \"title\": \"Conditionally required options\", \"rejected\": null}, {\"id\": \"option-help-groups\", \"category\": \"D\", \"title\": \"Grouped options in help output\", \"rejected\": null}, {\"id\": \"command-examples-help\", \"category\": \"D\", \"title\": \"Command examples in help output\", \"rejected\": null}, {\"id\": \"context-abort-with\", \"category\": \"E\", \"title\": \"Abort context with a custom message\", \"rejected\": null}, {\"id\": \"isolated-fs-template\", \"category\": \"E\", \"title\": \"Template directory for isolated filesystem\", \"rejected\": null}]"}
-{"t": 1796488485.9, "task": "alias-command-group", "stage": "implement", "status": "run", "msg": "attempt 1: Gemini writes spec, patch, tests"}
-{"t": 1796488485.9, "task": "ip-address-param", "stage": "implement", "status": "run", "msg": "attempt 1: Gemini writes spec, patch, tests"}
-{"t": 1796488486.0, "task": "alias-command-group", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
-{"t": 1796488486.0, "task": "alias-command-group", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488486.0, "task": "ip-address-param", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
-{"t": 1796488486.0, "task": "ip-address-param", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488486.1, "task": "mutually-exclusive-options", "stage": "implement", "status": "run", "msg": "attempt 1: Gemini writes spec, patch, tests"}
-{"t": 1796488486.1, "task": "mutually-exclusive-options", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
-{"t": 1796488486.1, "task": "mutually-exclusive-options", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488503.8, "task": "ip-address-param", "stage": "verify", "status": "fail", "msg": "1 problem(s)"}
-{"t": 1796488503.9, "task": "ip-address-param", "stage": "implement", "status": "retry", "msg": "1 problem(s) sent back to Gemini"}
-{"t": 1796488503.9, "task": "ip-address-param", "stage": "implement", "status": "run", "msg": "attempt 2: Gemini writes spec, patch, tests"}
-{"t": 1796488503.9, "task": "ip-address-param", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
-{"t": 1796488503.9, "task": "alias-command-group", "stage": "verify", "status": "fail", "msg": "1 problem(s)"}
-{"t": 1796488504.0, "task": "ip-address-param", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488504.0, "task": "alias-command-group", "stage": "implement", "status": "retry", "msg": "1 problem(s) sent back to Gemini"}
-{"t": 1796488504.0, "task": "alias-command-group", "stage": "implement", "status": "run", "msg": "attempt 2: Gemini writes spec, patch, tests"}
-{"t": 1796488504.1, "task": "alias-command-group", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
-{"t": 1796488504.1, "task": "alias-command-group", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488504.7, "task": "mutually-exclusive-options", "stage": "verify", "status": "fail", "msg": "6 problem(s)"}
-{"t": 1796488504.8, "task": "mutually-exclusive-options", "stage": "implement", "status": "retry", "msg": "6 problem(s) sent back to Gemini"}
-{"t": 1796488504.8, "task": "mutually-exclusive-options", "stage": "implement", "status": "run", "msg": "attempt 2: Gemini writes spec, patch, tests"}
-{"t": 1796488504.8, "task": "mutually-exclusive-options", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
-{"t": 1796488504.8, "task": "mutually-exclusive-options", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488522.9, "task": "alias-command-group", "stage": "verify", "status": "ok", "msg": "9 fail-to-pass, no regressions"}
-{"t": 1796488522.9, "task": "alias-command-group", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
-{"t": 1796488523.0, "task": "ip-address-param", "stage": "verify", "status": "ok", "msg": "9 fail-to-pass, no regressions"}
-{"t": 1796488523.0, "task": "ip-address-param", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
-{"t": 1796488525.5, "task": "mutually-exclusive-options", "stage": "verify", "status": "ok", "msg": "7 fail-to-pass, no regressions"}
-{"t": 1796488525.6, "task": "mutually-exclusive-options", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
-{"t": 1796488533.9, "task": "ip-address-param", "stage": "mutate", "status": "ok", "msg": "8/8 bugs caught"}
-{"t": 1796488533.9, "task": "ip-address-param", "stage": "review", "status": "run", "msg": "Gemini checks for unstated rules"}
-{"t": 1796488534.0, "task": "ip-address-param", "stage": "review", "status": "ok", "msg": "every tested rule is stated"}
-{"t": 1796488534.3, "task": "alias-command-group", "stage": "mutate", "status": "ok", "msg": "3/5 bugs caught"}
-{"t": 1796488534.3, "task": "alias-command-group", "stage": "review", "status": "run", "msg": "Gemini checks for unstated rules"}
-{"t": 1796488534.3, "task": "alias-command-group", "stage": "review", "status": "ok", "msg": "every tested rule is stated"}
-{"t": 1796488536.6, "task": "mutually-exclusive-options", "stage": "mutate", "status": "ok", "msg": "7/8 bugs caught"}
-{"t": 1796488536.6, "task": "mutually-exclusive-options", "stage": "review", "status": "run", "msg": "Gemini checks for unstated rules"}
-{"t": 1796488536.7, "task": "mutually-exclusive-options", "stage": "review", "status": "ok", "msg": "every tested rule is stated"}
-{"t": 1796488536.9, "task": "ip-address-param", "stage": "package", "status": "ok", "msg": "tasks/ip-address-param"}
-{"t": 1796488536.9, "task": "ip-address-param", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
-{"t": 1796488537.2, "task": "mutually-exclusive-options", "stage": "package", "status": "ok", "msg": "tasks/mutually-exclusive-options"}
-{"t": 1796488537.2, "task": "mutually-exclusive-options", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
-{"t": 1796488537.3, "task": "alias-command-group", "stage": "package", "status": "ok", "msg": "tasks/alias-command-group"}
-{"t": 1796488537.3, "task": "alias-command-group", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
-{"t": 1796488594.5, "task": "ip-address-param", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
-{"t": 1796488594.5, "task": "ip-address-param", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
-{"t": 1796488595.2, "task": "mutually-exclusive-options", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
-{"t": 1796488595.2, "task": "mutually-exclusive-options", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
-{"t": 1796488600.0, "task": "alias-command-group", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
-{"t": 1796488600.0, "task": "alias-command-group", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
-{"t": 1796488662.5, "task": "ip-address-param", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
-{"t": 1796488663.1, "task": "mutually-exclusive-options", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
-{"t": 1796488663.2, "task": "json-param-type", "stage": "implement", "status": "run", "msg": "attempt 1: Gemini writes spec, patch, tests"}
-{"t": 1796488663.3, "task": "json-param-type", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
-{"t": 1796488663.3, "task": "json-param-type", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488663.6, "task": "conditionally-required-options", "stage": "implement", "status": "run", "msg": "attempt 1: Gemini writes spec, patch, tests"}
-{"t": 1796488663.7, "task": "conditionally-required-options", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
-{"t": 1796488663.7, "task": "conditionally-required-options", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488663.9, "task": "conditionally-required-options", "stage": "verify", "status": "fail", "msg": "1 problem(s)"}
-{"t": 1796488664.0, "task": "conditionally-required-options", "stage": "implement", "status": "retry", "msg": "1 problem(s) sent back to Gemini"}
-{"t": 1796488664.0, "task": "conditionally-required-options", "stage": "implement", "status": "run", "msg": "attempt 2: Gemini writes spec, patch, tests"}
-{"t": 1796488664.1, "task": "conditionally-required-options", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
-{"t": 1796488664.1, "task": "conditionally-required-options", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488670.9, "task": "alias-command-group", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
-{"t": 1796488671.4, "task": "fallback-command-group", "stage": "implement", "status": "run", "msg": "attempt 1: Gemini writes spec, patch, tests"}
-{"t": 1796488671.5, "task": "fallback-command-group", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
-{"t": 1796488671.5, "task": "fallback-command-group", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488681.1, "task": "json-param-type", "stage": "verify", "status": "ok", "msg": "8 fail-to-pass, no regressions"}
-{"t": 1796488681.1, "task": "json-param-type", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
-{"t": 1796488683.4, "task": "conditionally-required-options", "stage": "verify", "status": "fail", "msg": "9 problem(s)"}
-{"t": 1796488683.4, "task": "conditionally-required-options", "stage": "implement", "status": "retry", "msg": "9 problem(s) sent back to Gemini"}
-{"t": 1796488683.5, "task": "conditionally-required-options", "stage": "implement", "status": "run", "msg": "attempt 3: Gemini writes spec, patch, tests"}
-{"t": 1796488683.5, "task": "conditionally-required-options", "stage": "implement", "status": "ok", "msg": "attempt 3 (gemini-3.1-pro-preview)"}
-{"t": 1796488683.5, "task": "conditionally-required-options", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488686.2, "task": "json-param-type", "stage": "mutate", "status": "ok", "msg": "6/6 bugs caught"}
-{"t": 1796488686.2, "task": "json-param-type", "stage": "review", "status": "run", "msg": "Gemini checks for unstated rules"}
-{"t": 1796488686.2, "task": "json-param-type", "stage": "review", "status": "ok", "msg": "every tested rule is stated"}
-{"t": 1796488686.4, "task": "json-param-type", "stage": "package", "status": "ok", "msg": "tasks/json-param-type"}
-{"t": 1796488686.4, "task": "json-param-type", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
-{"t": 1796488690.1, "task": "fallback-command-group", "stage": "verify", "status": "fail", "msg": "2 problem(s)"}
-{"t": 1796488690.1, "task": "fallback-command-group", "stage": "implement", "status": "retry", "msg": "2 problem(s) sent back to Gemini"}
-{"t": 1796488690.1, "task": "fallback-command-group", "stage": "implement", "status": "run", "msg": "attempt 2: Gemini writes spec, patch, tests"}
-{"t": 1796488690.1, "task": "fallback-command-group", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
-{"t": 1796488690.1, "task": "fallback-command-group", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488701.4, "task": "conditionally-required-options", "stage": "verify", "status": "ok", "msg": "8 fail-to-pass, no regressions"}
-{"t": 1796488701.4, "task": "conditionally-required-options", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
-{"t": 1796488707.2, "task": "conditionally-required-options", "stage": "mutate", "status": "ok", "msg": "7/8 bugs caught"}
-{"t": 1796488707.2, "task": "conditionally-required-options", "stage": "review", "status": "run", "msg": "Gemini checks for unstated rules"}
-{"t": 1796488707.2, "task": "conditionally-required-options", "stage": "review", "status": "ok", "msg": "every tested rule is stated"}
-{"t": 1796488707.4, "task": "conditionally-required-options", "stage": "package", "status": "ok", "msg": "tasks/conditionally-required-options"}
-{"t": 1796488707.4, "task": "conditionally-required-options", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
-{"t": 1796488708.7, "task": "fallback-command-group", "stage": "verify", "status": "ok", "msg": "8 fail-to-pass, no regressions"}
-{"t": 1796488708.7, "task": "fallback-command-group", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
-{"t": 1796488715.8, "task": "fallback-command-group", "stage": "mutate", "status": "ok", "msg": "7/8 bugs caught"}
-{"t": 1796488715.8, "task": "fallback-command-group", "stage": "review", "status": "run", "msg": "Gemini checks for unstated rules"}
-{"t": 1796488715.9, "task": "fallback-command-group", "stage": "review", "status": "ok", "msg": "every tested rule is stated"}
-{"t": 1796488716.1, "task": "fallback-command-group", "stage": "package", "status": "ok", "msg": "tasks/fallback-command-group"}
-{"t": 1796488716.1, "task": "fallback-command-group", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
-{"t": 1796488749.9, "task": "json-param-type", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
-{"t": 1796488749.9, "task": "json-param-type", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
-{"t": 1796488766.3, "task": "conditionally-required-options", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
-{"t": 1796488766.3, "task": "conditionally-required-options", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
-{"t": 1796488772.5, "task": "fallback-command-group", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
-{"t": 1796488772.5, "task": "fallback-command-group", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
-{"t": 1796488811.7, "task": "json-param-type", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
-{"t": 1796488812.2, "task": "option-help-groups", "stage": "implement", "status": "run", "msg": "attempt 1: Gemini writes spec, patch, tests"}
-{"t": 1796488812.2, "task": "option-help-groups", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
-{"t": 1796488812.2, "task": "option-help-groups", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488823.8, "task": "conditionally-required-options", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
-{"t": 1796488824.6, "task": "context-abort-with", "stage": "implement", "status": "run", "msg": "attempt 1: Gemini writes spec, patch, tests"}
-{"t": 1796488824.7, "task": "context-abort-with", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
-{"t": 1796488824.7, "task": "context-abort-with", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488829.2, "task": "option-help-groups", "stage": "verify", "status": "fail", "msg": "8 problem(s)"}
-{"t": 1796488829.3, "task": "option-help-groups", "stage": "implement", "status": "retry", "msg": "8 problem(s) sent back to Gemini"}
-{"t": 1796488829.3, "task": "option-help-groups", "stage": "implement", "status": "run", "msg": "attempt 2: Gemini writes spec, patch, tests"}
-{"t": 1796488829.3, "task": "option-help-groups", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
-{"t": 1796488829.3, "task": "option-help-groups", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488830.9, "task": "fallback-command-group", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
-{"t": 1796488841.0, "task": "context-abort-with", "stage": "verify", "status": "fail", "msg": "1 problem(s)"}
-{"t": 1796488841.1, "task": "context-abort-with", "stage": "implement", "status": "retry", "msg": "1 problem(s) sent back to Gemini"}
-{"t": 1796488841.1, "task": "context-abort-with", "stage": "implement", "status": "run", "msg": "attempt 2: Gemini writes spec, patch, tests"}
-{"t": 1796488841.1, "task": "context-abort-with", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
-{"t": 1796488841.1, "task": "context-abort-with", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488845.7, "task": "option-help-groups", "stage": "verify", "status": "fail", "msg": "2 problem(s)"}
-{"t": 1796488845.7, "task": "option-help-groups", "stage": "implement", "status": "retry", "msg": "2 problem(s) sent back to Gemini"}
-{"t": 1796488845.7, "task": "option-help-groups", "stage": "implement", "status": "run", "msg": "attempt 3: Gemini writes spec, patch, tests"}
-{"t": 1796488845.7, "task": "option-help-groups", "stage": "implement", "status": "ok", "msg": "attempt 3 (gemini-3.1-pro-preview)"}
-{"t": 1796488845.7, "task": "option-help-groups", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488854.7, "task": "context-abort-with", "stage": "verify", "status": "ok", "msg": "6 fail-to-pass, no regressions"}
-{"t": 1796488854.7, "task": "context-abort-with", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
-{"t": 1796488857.9, "task": "context-abort-with", "stage": "mutate", "status": "ok", "msg": "1/1 bugs caught"}
-{"t": 1796488857.9, "task": "context-abort-with", "stage": "review", "status": "run", "msg": "Gemini checks for unstated rules"}
-{"t": 1796488857.9, "task": "context-abort-with", "stage": "review", "status": "ok", "msg": "every tested rule is stated"}
-{"t": 1796488858.2, "task": "context-abort-with", "stage": "package", "status": "ok", "msg": "tasks/context-abort-with"}
-{"t": 1796488858.2, "task": "context-abort-with", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
-{"t": 1796488861.9, "task": "option-help-groups", "stage": "verify", "status": "ok", "msg": "7 fail-to-pass, no regressions"}
-{"t": 1796488861.9, "task": "option-help-groups", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
-{"t": 1796488864.2, "task": "option-help-groups", "stage": "mutate", "status": "ok", "msg": "3/3 bugs caught"}
-{"t": 1796488864.2, "task": "option-help-groups", "stage": "review", "status": "run", "msg": "Gemini checks for unstated rules"}
-{"t": 1796488864.2, "task": "option-help-groups", "stage": "review", "status": "ok", "msg": "every tested rule is stated"}
-{"t": 1796488864.4, "task": "option-help-groups", "stage": "package", "status": "ok", "msg": "tasks/option-help-groups"}
-{"t": 1796488864.5, "task": "option-help-groups", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
-{"t": 1796488909.6, "task": "context-abort-with", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
-{"t": 1796488909.6, "task": "context-abort-with", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
-{"t": 1796488919.1, "task": "option-help-groups", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
-{"t": 1796488919.1, "task": "option-help-groups", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
-{"t": 1796488964.8, "task": "context-abort-with", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
-{"t": 1796488965.2, "task": "isolated-fs-template", "stage": "implement", "status": "run", "msg": "attempt 1: Gemini writes spec, patch, tests"}
-{"t": 1796488965.2, "task": "isolated-fs-template", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
-{"t": 1796488965.2, "task": "isolated-fs-template", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488973.6, "task": "option-help-groups", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
-{"t": 1796488974.3, "task": "command-examples-help", "stage": "implement", "status": "run", "msg": "attempt 1: Gemini writes spec, patch, tests"}
-{"t": 1796488974.3, "task": "command-examples-help", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
-{"t": 1796488974.3, "task": "command-examples-help", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796488979.5, "task": "isolated-fs-template", "stage": "verify", "status": "ok", "msg": "7 fail-to-pass, no regressions"}
-{"t": 1796488979.5, "task": "isolated-fs-template", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
-{"t": 1796488981.7, "task": "isolated-fs-template", "stage": "mutate", "status": "ok", "msg": "3/3 bugs caught"}
-{"t": 1796488981.7, "task": "isolated-fs-template", "stage": "review", "status": "run", "msg": "Gemini checks for unstated rules"}
-{"t": 1796488981.7, "task": "isolated-fs-template", "stage": "review", "status": "ok", "msg": "every tested rule is stated"}
-{"t": 1796488981.9, "task": "isolated-fs-template", "stage": "package", "status": "ok", "msg": "tasks/isolated-fs-template"}
-{"t": 1796488981.9, "task": "isolated-fs-template", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
-{"t": 1796488990.2, "task": "command-examples-help", "stage": "verify", "status": "fail", "msg": "5 problem(s)"}
-{"t": 1796488990.2, "task": "command-examples-help", "stage": "implement", "status": "retry", "msg": "5 problem(s) sent back to Gemini"}
-{"t": 1796488990.2, "task": "command-examples-help", "stage": "implement", "status": "run", "msg": "attempt 2: Gemini writes spec, patch, tests"}
-{"t": 1796488990.3, "task": "command-examples-help", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
-{"t": 1796488990.3, "task": "command-examples-help", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
-{"t": 1796489005.1, "task": "command-examples-help", "stage": "verify", "status": "ok", "msg": "7 fail-to-pass, no regressions"}
-{"t": 1796489005.1, "task": "command-examples-help", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
-{"t": 1796489006.7, "task": "command-examples-help", "stage": "mutate", "status": "ok", "msg": "1/1 bugs caught"}
-{"t": 1796489006.7, "task": "command-examples-help", "stage": "review", "status": "run", "msg": "Gemini checks for unstated rules"}
-{"t": 1796489006.7, "task": "command-examples-help", "stage": "review", "status": "ok", "msg": "every tested rule is stated"}
-{"t": 1796489006.9, "task": "command-examples-help", "stage": "package", "status": "ok", "msg": "tasks/command-examples-help"}
-{"t": 1796489006.9, "task": "command-examples-help", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
-{"t": 1796489033.8, "task": "isolated-fs-template", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
-{"t": 1796489033.8, "task": "isolated-fs-template", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
-{"t": 1796489062.9, "task": "command-examples-help", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
-{"t": 1796489062.9, "task": "command-examples-help", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
-{"t": 1796489092.7, "task": "isolated-fs-template", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
-{"t": 1796489114.8, "task": "command-examples-help", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
-{"t": 1796489114.9, "task": "run", "stage": "done", "status": "ok", "msg": "built 10/10 tasks in 643s"}
+{"t": 1796551002.6, "task": "run", "stage": "baseline", "status": "run", "msg": "click 8.5.1 @ cf19179e8e2fd54c601378cec9e0d21bb12b6fb1: build image, run suite"}
+{"t": 1796551013.4, "task": "run", "stage": "baseline", "status": "ok", "msg": "2434 passing tests"}
+{"t": 1796551015.1, "task": "run", "stage": "propose", "status": "run", "msg": "model proposes 2 features x 5 categories"}
+{"t": 1796551016.4, "task": "run", "stage": "propose", "status": "ok", "msg": "[{\"id\": \"ip-address-param\", \"category\": \"A\", \"title\": \"IP address parameter type\", \"rejected\": null}, {\"id\": \"json-param-type\", \"category\": \"A\", \"title\": \"JSON parameter type\", \"rejected\": null}, {\"id\": \"alias-command-group\", \"category\": \"B\", \"title\": \"Command group with aliases\", \"rejected\": null}, {\"id\": \"fallback-command-group\", \"category\": \"B\", \"title\": \"Command group with a fallback command\", \"rejected\": null}, {\"id\": \"mutually-exclusive-options\", \"category\": \"C\", \"title\": \"Mutually exclusive options\", \"rejected\": null}, {\"id\": \"conditionally-required-options\", \"category\": \"C\", \"title\": \"Conditionally required options\", \"rejected\": null}, {\"id\": \"option-help-groups\", \"category\": \"D\", \"title\": \"Grouped options in help output\", \"rejected\": null}, {\"id\": \"command-examples-help\", \"category\": \"D\", \"title\": \"Command examples in help output\", \"rejected\": null}, {\"id\": \"context-abort-with\", \"category\": \"E\", \"title\": \"Abort context with a custom message\", \"rejected\": null}, {\"id\": \"isolated-fs-template\", \"category\": \"E\", \"title\": \"Template directory for isolated filesystem\", \"rejected\": null}]"}
+{"t": 1796551016.7, "task": "ip-address-param", "stage": "implement", "status": "run", "msg": "attempt 1: model writes spec, patch, tests"}
+{"t": 1796551016.7, "task": "alias-command-group", "stage": "implement", "status": "run", "msg": "attempt 1: model writes spec, patch, tests"}
+{"t": 1796551016.7, "task": "ip-address-param", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
+{"t": 1796551016.7, "task": "ip-address-param", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551016.7, "task": "alias-command-group", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
+{"t": 1796551016.8, "task": "alias-command-group", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551016.8, "task": "mutually-exclusive-options", "stage": "implement", "status": "run", "msg": "attempt 1: model writes spec, patch, tests"}
+{"t": 1796551016.8, "task": "mutually-exclusive-options", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
+{"t": 1796551016.8, "task": "mutually-exclusive-options", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551035.3, "task": "alias-command-group", "stage": "verify", "status": "fail", "msg": "1 problem(s)"}
+{"t": 1796551035.3, "task": "alias-command-group", "stage": "implement", "status": "retry", "msg": "1 problem(s) sent back to the model"}
+{"t": 1796551035.4, "task": "alias-command-group", "stage": "implement", "status": "run", "msg": "attempt 2: model writes spec, patch, tests"}
+{"t": 1796551035.4, "task": "alias-command-group", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
+{"t": 1796551035.4, "task": "alias-command-group", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551035.6, "task": "ip-address-param", "stage": "verify", "status": "fail", "msg": "1 problem(s)"}
+{"t": 1796551035.6, "task": "ip-address-param", "stage": "implement", "status": "retry", "msg": "1 problem(s) sent back to the model"}
+{"t": 1796551035.6, "task": "ip-address-param", "stage": "implement", "status": "run", "msg": "attempt 2: model writes spec, patch, tests"}
+{"t": 1796551035.7, "task": "ip-address-param", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
+{"t": 1796551035.7, "task": "ip-address-param", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551036.5, "task": "mutually-exclusive-options", "stage": "verify", "status": "fail", "msg": "6 problem(s)"}
+{"t": 1796551036.6, "task": "mutually-exclusive-options", "stage": "implement", "status": "retry", "msg": "6 problem(s) sent back to the model"}
+{"t": 1796551036.6, "task": "mutually-exclusive-options", "stage": "implement", "status": "run", "msg": "attempt 2: model writes spec, patch, tests"}
+{"t": 1796551036.6, "task": "mutually-exclusive-options", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
+{"t": 1796551036.6, "task": "mutually-exclusive-options", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551053.5, "task": "alias-command-group", "stage": "verify", "status": "ok", "msg": "9 fail-to-pass, no regressions"}
+{"t": 1796551053.5, "task": "alias-command-group", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
+{"t": 1796551054.1, "task": "ip-address-param", "stage": "verify", "status": "ok", "msg": "9 fail-to-pass, no regressions"}
+{"t": 1796551054.1, "task": "ip-address-param", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
+{"t": 1796551056.0, "task": "mutually-exclusive-options", "stage": "verify", "status": "ok", "msg": "7 fail-to-pass, no regressions"}
+{"t": 1796551056.1, "task": "mutually-exclusive-options", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
+{"t": 1796551062.5, "task": "alias-command-group", "stage": "mutate", "status": "ok", "msg": "3/5 bugs caught"}
+{"t": 1796551062.5, "task": "alias-command-group", "stage": "distract", "status": "run", "msg": "model writes plausible-wrong implementations"}
+{"t": 1796551062.5, "task": "alias-command-group", "stage": "distract", "status": "ok", "msg": "0/0 wrong impls caught"}
+{"t": 1796551062.6, "task": "alias-command-group", "stage": "review", "status": "run", "msg": "model checks fairness and over-specification"}
+{"t": 1796551062.6, "task": "alias-command-group", "stage": "review", "status": "ok", "msg": "fair and at the right level"}
+{"t": 1796551064.2, "task": "ip-address-param", "stage": "mutate", "status": "ok", "msg": "8/8 bugs caught"}
+{"t": 1796551064.2, "task": "ip-address-param", "stage": "distract", "status": "run", "msg": "model writes plausible-wrong implementations"}
+{"t": 1796551064.2, "task": "ip-address-param", "stage": "distract", "status": "ok", "msg": "0/0 wrong impls caught"}
+{"t": 1796551064.3, "task": "ip-address-param", "stage": "review", "status": "run", "msg": "model checks fairness and over-specification"}
+{"t": 1796551064.3, "task": "ip-address-param", "stage": "review", "status": "ok", "msg": "fair and at the right level"}
+{"t": 1796551066.0, "task": "alias-command-group", "stage": "package", "status": "ok", "msg": "tasks/alias-command-group"}
+{"t": 1796551066.0, "task": "alias-command-group", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
+{"t": 1796551066.9, "task": "mutually-exclusive-options", "stage": "mutate", "status": "ok", "msg": "7/8 bugs caught"}
+{"t": 1796551066.9, "task": "mutually-exclusive-options", "stage": "distract", "status": "run", "msg": "model writes plausible-wrong implementations"}
+{"t": 1796551066.9, "task": "mutually-exclusive-options", "stage": "distract", "status": "ok", "msg": "0/0 wrong impls caught"}
+{"t": 1796551066.9, "task": "mutually-exclusive-options", "stage": "review", "status": "run", "msg": "model checks fairness and over-specification"}
+{"t": 1796551066.9, "task": "mutually-exclusive-options", "stage": "review", "status": "ok", "msg": "fair and at the right level"}
+{"t": 1796551067.3, "task": "mutually-exclusive-options", "stage": "package", "status": "ok", "msg": "tasks/mutually-exclusive-options"}
+{"t": 1796551067.3, "task": "mutually-exclusive-options", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
+{"t": 1796551067.4, "task": "ip-address-param", "stage": "package", "status": "ok", "msg": "tasks/ip-address-param"}
+{"t": 1796551067.4, "task": "ip-address-param", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
+{"t": 1796551122.5, "task": "mutually-exclusive-options", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
+{"t": 1796551122.5, "task": "mutually-exclusive-options", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
+{"t": 1796551128.0, "task": "alias-command-group", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
+{"t": 1796551128.0, "task": "alias-command-group", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
+{"t": 1796551128.1, "task": "ip-address-param", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
+{"t": 1796551128.1, "task": "ip-address-param", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
+{"t": 1796551181.7, "task": "alias-command-group", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
+{"t": 1796551182.1, "task": "fallback-command-group", "stage": "implement", "status": "run", "msg": "attempt 1: model writes spec, patch, tests"}
+{"t": 1796551182.2, "task": "ip-address-param", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
+{"t": 1796551182.2, "task": "fallback-command-group", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
+{"t": 1796551182.2, "task": "fallback-command-group", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551182.3, "task": "mutually-exclusive-options", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
+{"t": 1796551182.5, "task": "json-param-type", "stage": "implement", "status": "run", "msg": "attempt 1: model writes spec, patch, tests"}
+{"t": 1796551182.6, "task": "json-param-type", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
+{"t": 1796551182.6, "task": "json-param-type", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551182.8, "task": "conditionally-required-options", "stage": "implement", "status": "run", "msg": "attempt 1: model writes spec, patch, tests"}
+{"t": 1796551182.9, "task": "conditionally-required-options", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
+{"t": 1796551182.9, "task": "conditionally-required-options", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551183.0, "task": "conditionally-required-options", "stage": "verify", "status": "fail", "msg": "1 problem(s)"}
+{"t": 1796551183.0, "task": "conditionally-required-options", "stage": "implement", "status": "retry", "msg": "1 problem(s) sent back to the model"}
+{"t": 1796551183.0, "task": "conditionally-required-options", "stage": "implement", "status": "run", "msg": "attempt 2: model writes spec, patch, tests"}
+{"t": 1796551183.1, "task": "conditionally-required-options", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
+{"t": 1796551183.1, "task": "conditionally-required-options", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551196.6, "task": "json-param-type", "stage": "verify", "status": "ok", "msg": "8 fail-to-pass, no regressions"}
+{"t": 1796551196.6, "task": "json-param-type", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
+{"t": 1796551196.7, "task": "fallback-command-group", "stage": "verify", "status": "fail", "msg": "2 problem(s)"}
+{"t": 1796551196.7, "task": "fallback-command-group", "stage": "implement", "status": "retry", "msg": "2 problem(s) sent back to the model"}
+{"t": 1796551196.7, "task": "fallback-command-group", "stage": "implement", "status": "run", "msg": "attempt 2: model writes spec, patch, tests"}
+{"t": 1796551196.8, "task": "fallback-command-group", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
+{"t": 1796551196.8, "task": "fallback-command-group", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551198.9, "task": "conditionally-required-options", "stage": "verify", "status": "fail", "msg": "9 problem(s)"}
+{"t": 1796551198.9, "task": "conditionally-required-options", "stage": "implement", "status": "retry", "msg": "9 problem(s) sent back to the model"}
+{"t": 1796551198.9, "task": "conditionally-required-options", "stage": "implement", "status": "run", "msg": "attempt 3: model writes spec, patch, tests"}
+{"t": 1796551198.9, "task": "conditionally-required-options", "stage": "implement", "status": "ok", "msg": "attempt 3 (gemini-3.1-pro-preview)"}
+{"t": 1796551199.0, "task": "conditionally-required-options", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551200.7, "task": "json-param-type", "stage": "mutate", "status": "ok", "msg": "6/6 bugs caught"}
+{"t": 1796551200.7, "task": "json-param-type", "stage": "distract", "status": "run", "msg": "model writes plausible-wrong implementations"}
+{"t": 1796551200.7, "task": "json-param-type", "stage": "distract", "status": "ok", "msg": "0/0 wrong impls caught"}
+{"t": 1796551200.7, "task": "json-param-type", "stage": "review", "status": "run", "msg": "model checks fairness and over-specification"}
+{"t": 1796551200.7, "task": "json-param-type", "stage": "review", "status": "ok", "msg": "fair and at the right level"}
+{"t": 1796551200.9, "task": "json-param-type", "stage": "package", "status": "ok", "msg": "tasks/json-param-type"}
+{"t": 1796551200.9, "task": "json-param-type", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
+{"t": 1796551213.6, "task": "fallback-command-group", "stage": "verify", "status": "ok", "msg": "8 fail-to-pass, no regressions"}
+{"t": 1796551213.7, "task": "fallback-command-group", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
+{"t": 1796551216.1, "task": "conditionally-required-options", "stage": "verify", "status": "ok", "msg": "8 fail-to-pass, no regressions"}
+{"t": 1796551216.1, "task": "conditionally-required-options", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
+{"t": 1796551219.9, "task": "fallback-command-group", "stage": "mutate", "status": "ok", "msg": "7/8 bugs caught"}
+{"t": 1796551219.9, "task": "fallback-command-group", "stage": "distract", "status": "run", "msg": "model writes plausible-wrong implementations"}
+{"t": 1796551219.9, "task": "fallback-command-group", "stage": "distract", "status": "ok", "msg": "0/0 wrong impls caught"}
+{"t": 1796551219.9, "task": "fallback-command-group", "stage": "review", "status": "run", "msg": "model checks fairness and over-specification"}
+{"t": 1796551219.9, "task": "fallback-command-group", "stage": "review", "status": "ok", "msg": "fair and at the right level"}
+{"t": 1796551220.3, "task": "fallback-command-group", "stage": "package", "status": "ok", "msg": "tasks/fallback-command-group"}
+{"t": 1796551220.3, "task": "fallback-command-group", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
+{"t": 1796551221.9, "task": "conditionally-required-options", "stage": "mutate", "status": "ok", "msg": "7/8 bugs caught"}
+{"t": 1796551221.9, "task": "conditionally-required-options", "stage": "distract", "status": "run", "msg": "model writes plausible-wrong implementations"}
+{"t": 1796551221.9, "task": "conditionally-required-options", "stage": "distract", "status": "ok", "msg": "0/0 wrong impls caught"}
+{"t": 1796551221.9, "task": "conditionally-required-options", "stage": "review", "status": "run", "msg": "model checks fairness and over-specification"}
+{"t": 1796551222.0, "task": "conditionally-required-options", "stage": "review", "status": "ok", "msg": "fair and at the right level"}
+{"t": 1796551222.2, "task": "conditionally-required-options", "stage": "package", "status": "ok", "msg": "tasks/conditionally-required-options"}
+{"t": 1796551222.2, "task": "conditionally-required-options", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
+{"t": 1796551253.8, "task": "json-param-type", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
+{"t": 1796551253.8, "task": "json-param-type", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
+{"t": 1796551267.4, "task": "conditionally-required-options", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
+{"t": 1796551267.4, "task": "conditionally-required-options", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
+{"t": 1796551271.1, "task": "fallback-command-group", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
+{"t": 1796551271.2, "task": "fallback-command-group", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
+{"t": 1796551306.9, "task": "json-param-type", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
+{"t": 1796551307.5, "task": "option-help-groups", "stage": "implement", "status": "run", "msg": "attempt 1: model writes spec, patch, tests"}
+{"t": 1796551307.5, "task": "option-help-groups", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
+{"t": 1796551307.5, "task": "option-help-groups", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551319.2, "task": "option-help-groups", "stage": "verify", "status": "fail", "msg": "8 problem(s)"}
+{"t": 1796551319.2, "task": "option-help-groups", "stage": "implement", "status": "retry", "msg": "8 problem(s) sent back to the model"}
+{"t": 1796551319.2, "task": "option-help-groups", "stage": "implement", "status": "run", "msg": "attempt 2: model writes spec, patch, tests"}
+{"t": 1796551319.2, "task": "option-help-groups", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
+{"t": 1796551319.2, "task": "option-help-groups", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551320.5, "task": "conditionally-required-options", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
+{"t": 1796551321.0, "task": "context-abort-with", "stage": "implement", "status": "run", "msg": "attempt 1: model writes spec, patch, tests"}
+{"t": 1796551321.0, "task": "context-abort-with", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
+{"t": 1796551321.0, "task": "context-abort-with", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551329.4, "task": "fallback-command-group", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
+{"t": 1796551332.7, "task": "option-help-groups", "stage": "verify", "status": "fail", "msg": "2 problem(s)"}
+{"t": 1796551332.7, "task": "option-help-groups", "stage": "implement", "status": "retry", "msg": "2 problem(s) sent back to the model"}
+{"t": 1796551332.7, "task": "option-help-groups", "stage": "implement", "status": "run", "msg": "attempt 3: model writes spec, patch, tests"}
+{"t": 1796551332.7, "task": "option-help-groups", "stage": "implement", "status": "ok", "msg": "attempt 3 (gemini-3.1-pro-preview)"}
+{"t": 1796551332.7, "task": "option-help-groups", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551333.4, "task": "context-abort-with", "stage": "verify", "status": "fail", "msg": "1 problem(s)"}
+{"t": 1796551333.4, "task": "context-abort-with", "stage": "implement", "status": "retry", "msg": "1 problem(s) sent back to the model"}
+{"t": 1796551333.4, "task": "context-abort-with", "stage": "implement", "status": "run", "msg": "attempt 2: model writes spec, patch, tests"}
+{"t": 1796551333.4, "task": "context-abort-with", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
+{"t": 1796551333.4, "task": "context-abort-with", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551346.4, "task": "option-help-groups", "stage": "verify", "status": "ok", "msg": "7 fail-to-pass, no regressions"}
+{"t": 1796551346.4, "task": "option-help-groups", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
+{"t": 1796551346.5, "task": "context-abort-with", "stage": "verify", "status": "ok", "msg": "6 fail-to-pass, no regressions"}
+{"t": 1796551346.5, "task": "context-abort-with", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
+{"t": 1796551348.4, "task": "context-abort-with", "stage": "mutate", "status": "ok", "msg": "1/1 bugs caught"}
+{"t": 1796551348.4, "task": "option-help-groups", "stage": "mutate", "status": "ok", "msg": "3/3 bugs caught"}
+{"t": 1796551348.4, "task": "context-abort-with", "stage": "distract", "status": "run", "msg": "model writes plausible-wrong implementations"}
+{"t": 1796551348.4, "task": "option-help-groups", "stage": "distract", "status": "run", "msg": "model writes plausible-wrong implementations"}
+{"t": 1796551348.4, "task": "context-abort-with", "stage": "distract", "status": "ok", "msg": "0/0 wrong impls caught"}
+{"t": 1796551348.4, "task": "option-help-groups", "stage": "distract", "status": "ok", "msg": "0/0 wrong impls caught"}
+{"t": 1796551348.4, "task": "context-abort-with", "stage": "review", "status": "run", "msg": "model checks fairness and over-specification"}
+{"t": 1796551348.5, "task": "option-help-groups", "stage": "review", "status": "run", "msg": "model checks fairness and over-specification"}
+{"t": 1796551348.5, "task": "context-abort-with", "stage": "review", "status": "ok", "msg": "fair and at the right level"}
+{"t": 1796551348.5, "task": "option-help-groups", "stage": "review", "status": "ok", "msg": "fair and at the right level"}
+{"t": 1796551348.6, "task": "context-abort-with", "stage": "package", "status": "ok", "msg": "tasks/context-abort-with"}
+{"t": 1796551348.6, "task": "option-help-groups", "stage": "package", "status": "ok", "msg": "tasks/option-help-groups"}
+{"t": 1796551348.7, "task": "context-abort-with", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
+{"t": 1796551348.7, "task": "option-help-groups", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
+{"t": 1796551390.2, "task": "context-abort-with", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
+{"t": 1796551390.2, "task": "context-abort-with", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
+{"t": 1796551390.9, "task": "option-help-groups", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
+{"t": 1796551390.9, "task": "option-help-groups", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
+{"t": 1796551435.1, "task": "context-abort-with", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
+{"t": 1796551435.4, "task": "isolated-fs-template", "stage": "implement", "status": "run", "msg": "attempt 1: model writes spec, patch, tests"}
+{"t": 1796551435.4, "task": "isolated-fs-template", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
+{"t": 1796551435.4, "task": "isolated-fs-template", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551440.8, "task": "option-help-groups", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
+{"t": 1796551441.3, "task": "command-examples-help", "stage": "implement", "status": "run", "msg": "attempt 1: model writes spec, patch, tests"}
+{"t": 1796551441.3, "task": "command-examples-help", "stage": "implement", "status": "ok", "msg": "attempt 1 (gemini-3.1-pro-preview)"}
+{"t": 1796551441.3, "task": "command-examples-help", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551446.9, "task": "isolated-fs-template", "stage": "verify", "status": "ok", "msg": "7 fail-to-pass, no regressions"}
+{"t": 1796551446.9, "task": "isolated-fs-template", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
+{"t": 1796551448.7, "task": "isolated-fs-template", "stage": "mutate", "status": "ok", "msg": "3/3 bugs caught"}
+{"t": 1796551448.7, "task": "isolated-fs-template", "stage": "distract", "status": "run", "msg": "model writes plausible-wrong implementations"}
+{"t": 1796551448.7, "task": "isolated-fs-template", "stage": "distract", "status": "ok", "msg": "0/0 wrong impls caught"}
+{"t": 1796551448.7, "task": "isolated-fs-template", "stage": "review", "status": "run", "msg": "model checks fairness and over-specification"}
+{"t": 1796551448.7, "task": "isolated-fs-template", "stage": "review", "status": "ok", "msg": "fair and at the right level"}
+{"t": 1796551448.9, "task": "isolated-fs-template", "stage": "package", "status": "ok", "msg": "tasks/isolated-fs-template"}
+{"t": 1796551449.0, "task": "isolated-fs-template", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
+{"t": 1796551454.8, "task": "command-examples-help", "stage": "verify", "status": "fail", "msg": "5 problem(s)"}
+{"t": 1796551454.8, "task": "command-examples-help", "stage": "implement", "status": "retry", "msg": "5 problem(s) sent back to the model"}
+{"t": 1796551454.9, "task": "command-examples-help", "stage": "implement", "status": "run", "msg": "attempt 2: model writes spec, patch, tests"}
+{"t": 1796551454.9, "task": "command-examples-help", "stage": "implement", "status": "ok", "msg": "attempt 2 (gemini-3.1-pro-preview)"}
+{"t": 1796551454.9, "task": "command-examples-help", "stage": "verify", "status": "run", "msg": "Docker: feature tests before/after patch, full suite"}
+{"t": 1796551468.6, "task": "command-examples-help", "stage": "verify", "status": "ok", "msg": "7 fail-to-pass, no regressions"}
+{"t": 1796551468.6, "task": "command-examples-help", "stage": "mutate", "status": "run", "msg": "injecting single-line bugs"}
+{"t": 1796551470.3, "task": "command-examples-help", "stage": "mutate", "status": "ok", "msg": "1/1 bugs caught"}
+{"t": 1796551470.3, "task": "command-examples-help", "stage": "distract", "status": "run", "msg": "model writes plausible-wrong implementations"}
+{"t": 1796551470.4, "task": "command-examples-help", "stage": "distract", "status": "ok", "msg": "0/0 wrong impls caught"}
+{"t": 1796551470.4, "task": "command-examples-help", "stage": "review", "status": "run", "msg": "model checks fairness and over-specification"}
+{"t": 1796551470.4, "task": "command-examples-help", "stage": "review", "status": "ok", "msg": "fair and at the right level"}
+{"t": 1796551470.6, "task": "command-examples-help", "stage": "package", "status": "ok", "msg": "tasks/command-examples-help"}
+{"t": 1796551470.6, "task": "command-examples-help", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}
+{"t": 1796551495.8, "task": "isolated-fs-template", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
+{"t": 1796551495.8, "task": "isolated-fs-template", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
+{"t": 1796551514.2, "task": "command-examples-help", "stage": "nop", "status": "ok", "msg": "reward 0.0"}
+{"t": 1796551514.2, "task": "command-examples-help", "stage": "oracle", "status": "run", "msg": "harbor run -a oracle (expect 1.0)"}
+{"t": 1796551546.5, "task": "isolated-fs-template", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
+{"t": 1796551563.1, "task": "command-examples-help", "stage": "oracle", "status": "ok", "msg": "reward 1.0"}
+{"t": 1796551563.1, "task": "run", "stage": "done", "status": "ok", "msg": "built 10/10 tasks in 561s"}
+{"t": 1796551639.0, "task": "layered-command-chain", "stage": "nop", "status": "run", "msg": "harbor run -a nop (expect 0.0)"}

@@ -42,6 +42,11 @@
    "passing_upstream": 0,
    "passed": []
   },
+  "layered-command-chain": {
+   "f2p": 10,
+   "passing_upstream": 0,
+   "passed": []
+  },
   "mutually-exclusive-options": {
    "f2p": 7,
    "passing_upstream": 0,
