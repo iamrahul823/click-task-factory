@@ -4,6 +4,8 @@ click-task-factory turns a real Python repository into feature-development tasks
 
 The repository used here is [pallets/click](https://github.com/pallets/click) at release 8.5.1 (`cf19179e`). The output is 11 Harbor 0.25 task packages, each with an instruction, a reference solution and a hidden test suite.
 
+**Live dashboard:** [iamrahul823.github.io/click-task-factory](https://iamrahul823.github.io/click-task-factory/). It is a read-only snapshot of the committed results, rebuilt on every push to `main`. You can open every task, every model attempt, each real-agent run step by step, and the full cheat grid in your browser, with nothing to install.
+
 <p align="center">
   <img src="docs/assets/pipeline.svg" alt="Animated pipeline: candidates move through propose, implement and five measured gates. Failures go back to the model or are dropped." width="100%">
 </p>
@@ -217,11 +219,13 @@ tasks/<id>/
 
 ## Dashboard
 
+Open it online at [iamrahul823.github.io/click-task-factory](https://iamrahul823.github.io/click-task-factory/), or run it on your own machine:
+
 ```bash
 python3 -m factory ui           # then open http://127.0.0.1:8765
 ```
 
-A read-only web page over the files the factory and Harbor write. It shows each candidate's progress through the gates, the proposals, and for every task its instruction, tests, patch and every model attempt with the problems that were sent back. The Evidence pages show each real-agent attempt step by step, with test-file edits marked in red, and the full cheat-suite grid.
+A read-only web page over the files the factory and Harbor write. Run locally, it follows a pipeline run as it happens. The online copy is built by `scripts/export_site.py` from the files in git, by the `pages` workflow. It shows each candidate's progress through the gates, the proposals, and for every task its instruction, tests, patch and every model attempt with the problems that were sent back. The Evidence pages show each real-agent attempt step by step, with test-file edits marked in red, and the full cheat-suite grid.
 
 ## Where things are
 
@@ -250,4 +254,4 @@ The factory has only been run on click. The pipeline itself is generic Python an
 
 Gemini 3.1 Pro wrote the 10 core tasks. Gemini 3.8 Flash ran the fairness reviews and was the agent on the easy tasks. Claude Sonnet 4.6 wrote in the hard-task search and was the agent on the hard task. The code was written with Claude Code.
 
-Authors: Rahul and Divya J (team DRISTI). click is © Pallets, BSD-3-Clause.
+Authors: Rahul and Divya (team DRISTI). click is © Pallets, BSD-3-Clause.

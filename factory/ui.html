@@ -224,6 +224,7 @@ function renderChrome(M) {
   $("live").innerHTML = !last ? `<span class="subtle">No run recorded yet</span>` : M.live
     ? `${ICON.run}<span><b style="color:var(--text)">Running</b> · <span class="mono">${esc(last.task)}</span> · ${esc(last.stage)} · ${esc(shortMsg(last.msg)).slice(0, 90)}</span>`
     : `${ICON.ok}<span>Idle · last run finished ${clock(last.t)} · ${esc(shortMsg(last.msg))}</span>`;
+  if (STATIC) $("live").innerHTML = `${ICON.ok}<span>Read-only snapshot of the committed results · run it yourself: <span class="mono">python3 -m factory ui</span></span>`;
 }
 
 /* ------------------------------------------------------------------ views */
@@ -448,12 +449,24 @@ function tabArtifacts(D) {
       <div style="min-width:0">${viewer}</div></div></section>`;
 }
 
+/* ------------------------------------------------------------------ static snapshot */
+// On GitHub Pages there is no server: scripts/export_site.py writes every API answer to a JSON file.
+const STATIC = !!window.STATIC_SNAPSHOT;
+const fnv = (s) => { let h = 0x811c9dc5; for (const c of new TextEncoder().encode(s)) { h ^= c; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); };
+function api(u) {
+  if (!STATIC) return u;
+  const [p, q] = u.split("?path=");
+  if (p === "/api/state" || p === "/api/evidence") return "api/" + p.slice(5) + ".json";
+  if (p.startsWith("/api/task/")) return "api/task/" + p.slice(10) + ".json";
+  return "api/" + p.slice(5) + "/" + fnv(decodeURIComponent(q)) + ".json";
+}
+
 /* ------------------------------------------------------------------ evidence pages */
 let EV = null; const attSel = {};
-async function loadEvidence() { if (EV) return; EV = "loading"; EV = await (await fetch("/api/evidence")).json(); render(); }
+async function loadEvidence() { if (EV) return; EV = "loading"; EV = await (await fetch(api("/api/evidence"))).json(); render(); }
 async function loadAttempt(p) {
   if (cache["att:" + p]) return; cache["att:" + p] = "loading";
-  const r = await fetch("/api/attempt?path=" + encodeURIComponent(p)); cache["att:" + p] = r.ok ? await r.json() : {steps: []}; render();
+  const r = await fetch(api("/api/attempt?path=" + encodeURIComponent(p))); cache["att:" + p] = r.ok ? await r.json() : {steps: []}; render();
 }
 const CLS = {SOLVED: ["solved", "solved the task"], "FEATURE-MISS": ["fair", "missed a rule the instruction states"],
   REGRESSION: ["fair", "broke an old test it never touched"], UNSTATED: ["unfair", "lost to a rule we never stated"],
@@ -531,12 +544,12 @@ function viewCheats() {
 
 /* ------------------------------------------------------------------ data + routing */
 async function loadFile(p) {
-  const r = await fetch("/api/file?path=" + encodeURIComponent(p));
+  const r = await fetch(api("/api/file?path=" + encodeURIComponent(p)));
   cache["file:" + p] = r.ok ? await r.json() : {path: p, size: 0, text: "(file not readable)"}; render();
 }
 async function loadTask(id, force) {
   if (cache["task:" + id] && !force) return;
-  const r = await fetch("/api/task/" + id);
+  const r = await fetch(api("/api/task/" + id));
   cache["task:" + id] = r.ok ? await r.json() : {id, missing: true}; render();
 }
 function render() {
@@ -571,7 +584,7 @@ document.addEventListener("click", e => {
 });
 async function poll() {
   try {
-    S = await (await fetch("/api/state")).json();
+    S = await (await fetch(api("/api/state"))).json();
     
     const [v, id, tab] = route, live = model().live;
     if (v === "task" && live && ["overview", "attempts", "agent", "artifacts", undefined].includes(tab)) await loadTask(id, true);
@@ -580,7 +593,7 @@ async function poll() {
   } catch (err) { $("live").innerHTML = `${ICON.fail}<span>Dashboard server not reachable</span>`; }
 }
 window.addEventListener("hashchange", onRoute);
-onRoute(); poll(); setInterval(poll, 2500);
+onRoute(); poll(); if (!STATIC) setInterval(poll, 2500);
 </script>
 </body>
 </html>
