@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 380" width="1100" height="380" role="img" aria-labelledby="t d">
+  <title id="t">click-task-factory pipeline</title>
+  <desc id="d">Candidates move from the pinned click repository through propose and implement, then through five measured gates. A candidate that fails a gate is sent back to the model with the measured problem, or dropped. Candidates that pass every gate become Harbor task packages.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .h { fill: #e6edf3; font-size: 17px; font-weight: 600; }
+    .s { fill: #8b949e; font-size: 12.5px; }
+    .n { fill: #e6edf3; font-size: 13.5px; font-weight: 600; text-anchor: middle; }
+    .m { fill: #8b949e; font-size: 10.5px; text-anchor: middle; }
+    .g { fill: #e6edf3; font-size: 11.5px; font-weight: 600; text-anchor: middle; }
+    .gm { fill: #8b949e; font-size: 9.5px; text-anchor: middle; }
+    .k { fill: #e6edf3; font-weight: 600; }
+    .node { fill: #161b22; stroke: #30363d; stroke-width: 1.5; }
+    .tile { fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }
+    .arrow { stroke: #484f58; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#484f58"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d29922"/>
+    </marker>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect x="1" y="1" width="1098" height="378" rx="14" fill="#0d1117" stroke="#30363d"/>
+  <text class="h" x="28" y="42">From a pinned repository to a verified task</text>
+  <text class="s" x="28" y="64">Every candidate passes the same five measured gates. A failed gate sends the measured problem back to the model.</text>
+
+  <!-- flowing track -->
+  <line x1="84" y1="185" x2="1024" y2="185" stroke="#21262d" stroke-width="2" stroke-dasharray="4 6">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- nodes -->
+  <rect class="node" x="24" y="145" width="120" height="80" rx="10"/>
+  <text class="n" x="84" y="181">click 8.5.1</text>
+  <text class="m" x="84" y="199">pinned commit</text>
+
+  <rect class="node" x="172" y="145" width="120" height="80" rx="10">
+    <animate attributeName="stroke" values="#30363d;#30363d;#58a6ff;#30363d;#30363d" keyTimes="0;0.13;0.16;0.22;1" dur="7s" repeatCount="indefinite"/>
+  </rect>
+  <text class="n" x="232" y="181">Propose</text>
+  <text class="m" x="232" y="199">5 behaviour categories</text>
+
+  <rect class="node" x="320" y="145" width="130" height="80" rx="10">
+    <animate attributeName="stroke" values="#30363d;#30363d;#58a6ff;#30363d;#30363d" keyTimes="0;0.29;0.32;0.38;1" dur="7s" repeatCount="indefinite"/>
+  </rect>
+  <text class="n" x="385" y="181">Implement</text>
+  <text class="m" x="385" y="199">spec, patch, tests</text>
+
+  <!-- gate panel -->
+  <rect x="480" y="125" width="470" height="118" rx="12" fill="none" stroke="#30363d" stroke-dasharray="5 5"/>
+  <text class="m" x="715" y="143" style="text-anchor:middle;letter-spacing:0.5px">MEASURED GATES (DOCKER + HARBOR)</text>
+
+  <rect class="tile" x="490" y="155" width="82" height="60" rx="8">
+    <animate attributeName="stroke" values="#30363d;#30363d;#3fb950;#30363d;#30363d" keyTimes="0;0.45;0.476;0.54;1" dur="7s" repeatCount="indefinite"/>
+  </rect>
+  <text class="g" x="531" y="182">F2P / P2P</text>
+  <text class="gm" x="531" y="199">2,434 tests</text>
+
+  <rect class="tile" x="582" y="155" width="82" height="60" rx="8">
+    <animate attributeName="stroke" values="#30363d;#30363d;#3fb950;#30363d;#30363d" keyTimes="0;0.545;0.573;0.64;1" dur="7s" repeatCount="indefinite"/>
+  </rect>
+  <text class="g" x="623" y="182">Mutation</text>
+  <text class="gm" x="623" y="199">bugs get caught</text>
+
+  <rect class="tile" x="674" y="155" width="82" height="60" rx="8">
+    <animate attributeName="stroke" values="#30363d;#30363d;#3fb950;#30363d;#30363d" keyTimes="0;0.645;0.671;0.74;1" dur="7s" repeatCount="indefinite"/>
+  </rect>
+  <text class="g" x="715" y="182">Distractors</text>
+  <text class="gm" x="715" y="199">wrong fixes fail</text>
+
+  <rect class="tile" x="766" y="155" width="82" height="60" rx="8">
+    <animate attributeName="stroke" values="#30363d;#30363d;#3fb950;#30363d;#30363d" keyTimes="0;0.74;0.769;0.84;1" dur="7s" repeatCount="indefinite"/>
+  </rect>
+  <text class="g" x="807" y="182">Fairness</text>
+  <text class="gm" x="807" y="199">no hidden rule</text>
+
+  <rect class="tile" x="858" y="155" width="82" height="60" rx="8">
+    <animate attributeName="stroke" values="#30363d;#30363d;#3fb950;#30363d;#30363d" keyTimes="0;0.84;0.867;0.93;1" dur="7s" repeatCount="indefinite"/>
+  </rect>
+  <text class="g" x="899" y="182">Harbor</text>
+  <text class="gm" x="899" y="199">nop 0 · oracle 1</text>
+
+  <!-- output -->
+  <rect class="node" x="972" y="145" width="104" height="80" rx="10">
+    <animate attributeName="stroke" values="#30363d;#30363d;#3fb950;#3fb950;#30363d" keyTimes="0;0.9;0.94;0.99;1" dur="7s" repeatCount="indefinite"/>
+  </rect>
+  <text class="n" x="1024" y="181">Task</text>
+  <text class="m" x="1024" y="199">Harbor package</text>
+
+  <!-- arrows -->
+  <path class="arrow" d="M144,185 H170"/>
+  <path class="arrow" d="M292,185 H318"/>
+  <path class="arrow" d="M450,185 H478"/>
+  <path class="arrow" d="M950,185 H970"/>
+
+  <!-- repair loop -->
+  <path d="M623,243 V290 H385 V227" fill="none" stroke="#d29922" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)" opacity="0.8"/>
+  <text class="m" x="504" y="310" style="fill:#d29922">measured problem goes back to the model (up to 6 attempts)</text>
+
+  <!-- dropped -->
+  <path d="M807,243 V282" fill="none" stroke="#f85149" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.6"/>
+  <text class="m" x="807" y="300" style="fill:#f85149">dropped</text>
+
+  <!-- gate messages -->
+  <text class="gm" x="623" y="234" style="fill:#f85149;font-weight:600" opacity="0">mutant survived
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.32;0.34;0.45;0.48;1" dur="11s" begin="2.5s" repeatCount="indefinite"/>
+  </text>
+  <text class="gm" x="807" y="234" style="fill:#f85149;font-weight:600" opacity="0">rule not stated
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.86;0.88;0.97;1;1" dur="8s" begin="5s" repeatCount="indefinite"/>
+  </text>
+
+  <!-- token A: passes every gate -->
+  <circle r="7" fill="#58a6ff" opacity="0" filter="url(#glow)">
+    <animateMotion path="M84,185 H1024" dur="7s" repeatCount="indefinite"/>
+    <animate attributeName="fill" values="#58a6ff;#58a6ff;#3fb950;#3fb950" keyTimes="0;0.9;0.92;1" dur="7s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.03;0.96;1" dur="7s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- token B: fails mutation, is repaired, then passes -->
+  <circle r="7" fill="#58a6ff" opacity="0" filter="url(#glow)">
+    <animateMotion path="M84,185 H623 V290 H385 V185 H1024" dur="11s" begin="2.5s" repeatCount="indefinite"/>
+    <animate attributeName="fill" values="#58a6ff;#58a6ff;#f85149;#f85149;#58a6ff;#58a6ff;#3fb950;#3fb950" keyTimes="0;0.32;0.335;0.6;0.615;0.94;0.955;1" dur="11s" begin="2.5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.02;0.97;1" dur="11s" begin="2.5s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- token C: fails the fairness review and is dropped -->
+  <circle r="7" fill="#58a6ff" opacity="0" filter="url(#glow)">
+    <animateMotion path="M84,185 H807 V290" dur="8s" begin="5s" repeatCount="indefinite"/>
+    <animate attributeName="fill" values="#58a6ff;#58a6ff;#f85149;#f85149" keyTimes="0;0.86;0.875;1" dur="8s" begin="5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.03;0.94;1" dur="8s" begin="5s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- footer -->
+  <line x1="28" y1="330" x2="1072" y2="330" stroke="#21262d"/>
+  <text class="s" x="28" y="356"><tspan class="k">11</tspan> tasks   ·   nop <tspan class="k">0.0</tspan> and oracle <tspan class="k">1.0</tspan> on every task   ·   <tspan class="k">110 of 110</tspan> cheat runs scored 0.0   ·   <tspan class="k">0</tspan> feature tests pass on click's newest main</text>
+</svg>

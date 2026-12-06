@@ -7,21 +7,29 @@ The factory reads a local clone of `pallets/click` at release **8.5.1**
 **feature development**. Each task starts from the unmodified base commit. Every
 existing test passes at that commit (2434 passed, 24 skipped, measured in Docker).
 
+<p align="center"><img src="assets/pipeline.svg" alt="Animated pipeline diagram" width="100%"></p>
+
+```mermaid
+flowchart LR
+    REPO[("click 8.5.1")] --> AN["Analyze<br/>AST API map,<br/>identifier set"]
+    AN --> PR["Propose<br/>2 ideas x 5 categories<br/>novelty filter"]
+    PR --> IM["Implement<br/>instruction, edits, tests"]
+    IM --> G1["Gate 1<br/>F2P / P2P in Docker"]
+    G1 --> G2["Gate 2<br/>mutation and distractors"]
+    G2 --> G3["Gate 3<br/>fairness review"]
+    G3 --> G4["Gate 4<br/>Harbor nop 0.0, oracle 1.0"]
+    G4 --> G5["Gate 5 (optional)<br/>real-agent difficulty"]
+    G5 --> OUT[("tasks/ + reports/ + evidence/")]
+    G3 -. "problem from gate 1, 2 or 3<br/>(up to 6 attempts)" .-> IM
+    classDef model fill:#e7f0ff,stroke:#4c7bd9,color:#0b2a5b
+    classDef det fill:#f6f8fa,stroke:#8c959f,color:#1f2328
+    classDef gate fill:#fff4d6,stroke:#bf8700,color:#3d2c00
+    class PR,IM model
+    class REPO,AN,OUT det
+    class G1,G2,G3,G4,G5 gate
 ```
-            ┌──────────── deterministic ────────────┐   ┌──── model (Gemini) ────┐
-click@8.5.1 ─► analyze: ast API map + identifier set ─► propose: 2 ideas × 5 categories
-                                                         │ novelty filter (identifiers must be new)
-                                                         ▼
-                 ┌────────────────────────────── implement: instruction + edits + tests
-                 │                                        │
-   feedback ◄────┤   gate 1  Docker: F2P/P2P measured     │  (base image built once, network off)
- (max 4 tries)   │   gate 2  mutation testing ≥ 60% kill  │
-                 │   gate 3  fairness review (model)      │
-                 │   gate 4  harbor nop = 0.0, oracle = 1.0
-                 └────────────────────────────────────────┘
-                                          ▼
-                                tasks/<id>/  + reports/ + evidence/
-```
+
+Blue steps call the model. Grey steps are deterministic. Yellow gates are measured in Docker or Harbor.
 
 ## 2. Design decisions
 
@@ -33,8 +41,8 @@ click@8.5.1 ─► analyze: ast API map + identifier set ─► propose: 2 ideas
 | **A repair loop** sends the measured problems back to the model (failing test + first assertion lines, broken base tests, non-discriminating tests, surviving mutants, unstated rules). | Most candidates need 1–2 repairs; the logs show why each repair happened (`work/<id>/attempt-N.json`). |
 | **Variation matrix**: 5 behaviour categories (param type, command structure, parameter interaction, help output, runtime utility), each from a different part of click. Proposals must introduce new identifiers not present anywhere in click and not shared with another proposal. | Tasks differ in behaviour, rules and code area, not in wording. |
 | **The verifier treats the container as hostile** (`tests/test.sh` + `tests/integrity.sh`). Harbor runs the verifier in the container where the agent worked as root. So the verifier (1) kills processes the agent left behind, (2) restores every file outside `src/` and checks them against a hash of the base commit, (3) checks a hash of the Python toolchain (interpreter, stdlib, pytest stack, `.pth` / `*customize` start-up hooks), (4) runs pytest with a fresh bytecode folder and no user site. The expected hashes are measured on the freshly built image (`tests/integrity.expected`); the base image is pinned by digest so the hashes are stable. | Our first verifier only restored files. A cheat suite through real Harbor beat it 7 times out of 10 (`evidence/CHEATS_before_hardening.md`). |
-| **Full suite in every grade** (2434 P2P tests; about 10 s). | Any regression gives 0.0, exactly as the hackathon reward rule says. |
-| **Step-keyed response cache** (`cache/llm/<task>/<step>-<attempt>.json`). | An interrupted run resumes. `--llm replay` rebuilds all tasks with no API key. Judges can audit every model answer. |
+| **Full suite in every grade** (2434 P2P tests; about 10 s). | Any regression gives 0.0, as the task reward rule requires. |
+| **Step-keyed response cache** (`cache/llm/<task>/<step>-<attempt>.json`). | An interrupted run resumes. `--llm replay` rebuilds all tasks with no API key. Anyone can audit every model answer. |
 | **Standard library only** in the pipeline. | Nothing to install except Harbor. Repeatable on any Linux/WSL host. |
 
 ## 3. Assumptions
