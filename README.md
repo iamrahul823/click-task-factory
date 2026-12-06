@@ -1,6 +1,6 @@
-# click-task-factory
+# Click-task-factory
 
-click-task-factory turns a real Python repository into feature-development tasks for coding agents, and checks every task before it ships. A language model writes each task. Docker and Harbor then measure it. Nothing the model claims about its own task is trusted until it has been measured.
+Click-task-factory turns a real Python repository into feature-development tasks for coding agents, and checks every task before it ships. A language model writes each task. Docker and Harbor then measure it. Nothing the model claims about its own task is trusted until it has been measured.
 
 The repository used here is [pallets/click](https://github.com/pallets/click) at release 8.5.1 (`cf19179e`). The output is 11 Harbor 0.25 task packages, each with an instruction, a reference solution and a hidden test suite.
 
