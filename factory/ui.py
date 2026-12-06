@@ -76,6 +76,9 @@ def state():
             rep = r
             merged.update({t["id"]: t for t in r["tasks"]})
     tasks = sorted(p.name for p in (ROOT / "tasks").iterdir() if p.is_dir()) if (ROOT / "tasks").exists() else []
+    for t in tasks:  # a task built outside the main run (the hard-task hunt): facts from its package
+        if t not in merged:
+            merged[t] = hunt_row(t)
     props = _json(ROOT / "cache" / "llm" / "propose.json") or {}
     return {
         "events": events,
@@ -88,6 +91,23 @@ def state():
         "tasks": tasks,
         "agent": {t: _agent_reward(t) for t in tasks if _agent_dir(t)},
     }
+
+
+CAT_LETTER = {"param-type": "A", "command-structure": "B", "param-interaction": "C", "help-output": "D",
+              "runtime-utility": "E"}
+
+
+def hunt_row(tid):
+    """Overview-table row for a task that has no run report, read from task.toml and its evidence."""
+    toml = _read(ROOT / "tasks" / tid / "task.toml") or ""
+    kv = dict(re.findall(r'^(\w+) = "?([^"\n]*)"?$', toml, re.M))
+    harbor = fallback(tid)["harbor"]
+    num = lambda k: float(kv[k]) if k in kv else None  # noqa: E731
+    return {"id": tid, "category": CAT_LETTER.get(kv.get("category")), "attempts": None,
+            "f2p": len(_json(ROOT / "tasks" / tid / "tests" / "fail_to_pass.json") or []) or None,
+            "p2p": len(_json(ROOT / "tasks" / tid / "tests" / "pass_to_pass.json") or []) or None,
+            "mutation_rate": num("mutation_kill_rate"), "source": "hard-task hunt",
+            "harbor": {**harbor, "valid": harbor.get("nop") == 0.0 and harbor.get("oracle") == 1.0}}
 
 
 def artifacts(tid):
